@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Still Hour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: hushed, mournful, epic; a film you hold in your hands.
+IDEA: a dying sunset that never ends; everything framed like a widescreen epic.
+PICTURE: the 3D scene fills the screen; UI is thin gold type over black.
+COLOUR and TYPE: ember gold #e8b86a on near-black, blood red for danger; Cinzel titles, Cormorant body.
+LAYOUT: full-bleed canvas, letterbox bars, subtitles low-centre, HUD bottom-left.
+*/
+:root{color-scheme:dark;--gold:#e8b86a;--gold2:#f6dfb0;--ink:#efe6d6;--red:#b3261e;--bg:#050403}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:17px/1.5 "Cormorant Garamond",Georgia,serif;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+.layer{position:fixed;inset:0;pointer-events:none}
+#bars::before,#bars::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;transition:height 1.1s cubic-bezier(.6,0,.2,1)}
+#bars::before{top:0}#bars::after{bottom:0}
+#bars.on::before,#bars.on::after{height:11.5vh}
+#fade{background:#000;opacity:1;transition:opacity 1.2s ease;z-index:5}
+#title{z-index:10}#pause{z-index:15}#end{z-index:20}#card{z-index:6}#err{z-index:30}
+#flash{background:#fff;opacity:0}
+#sub{position:fixed;left:50%;bottom:4.2vh;transform:translateX(-50%);width:min(980px,92vw);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}
+#sub.on{opacity:1}
+#sub .who{font-family:Cinzel,serif;font-size:13px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;margin-bottom:4px;text-shadow:0 1px 8px #000}
+#sub .line{font-size:clamp(19px,2.2vw,26px);font-weight:500;line-height:1.35;text-shadow:0 2px 6px #000,0 0 22px #000;color:#f5efe4}
+#sub .line i{color:#d9cfbf}
+#sub.thought .line{font-style:italic;color:#d8cdb8}
+#choices{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:auto;opacity:0;transition:opacity .4s}
+#choices.on{opacity:1}
+#choices .q{font-family:Cinzel,serif;letter-spacing:.14em;font-size:14px;color:var(--gold);text-transform:uppercase;text-shadow:0 1px 8px #000;margin-bottom:4px}
+#choices button{font:600 20px "Cormorant Garamond",serif;color:var(--ink);background:linear-gradient(90deg,transparent,rgba(10,6,3,.82) 18%,rgba(10,6,3,.82) 82%,transparent);border:0;padding:10px 70px;min-width:min(520px,90vw);cursor:pointer;transition:color .2s,transform .2s;position:relative}
+#choices button:hover,#choices button:focus-visible{color:var(--gold2);transform:scale(1.03);outline:none}
+#choices button .k{font-family:Cinzel,serif;font-size:13px;color:var(--gold);margin-right:14px;opacity:.85}
+#choices .timer{height:2px;width:min(420px,80vw);background:rgba(232,184,106,.2);margin-top:6px}
+#choices .timer div{height:100%;background:var(--gold);width:100%}
+#card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity 1.6s}
+#card.on{opacity:1}
+#card .n{font-family:Cinzel,serif;letter-spacing:.5em;font-size:14px;color:var(--gold);margin-bottom:16px;padding-left:.5em}
+#card .t{font-family:Cinzel,serif;font-weight:600;font-size:clamp(34px,5.6vw,72px);letter-spacing:.12em;line-height:1.05;color:#f3e7cf;text-shadow:0 0 40px rgba(232,140,60,.35)}
+#card .s{font-style:italic;font-size:clamp(17px,1.8vw,22px);color:#cbbfa9;margin-top:18px;max-width:640px}
+#hud{opacity:0;transition:opacity .6s}
+#hud.on{opacity:1}
+#hp{position:fixed;left:34px;bottom:34px;width:min(300px,40vw)}
+#hp .bar{height:6px;background:rgba(0,0,0,.55);border:1px solid rgba(232,184,106,.35)}
+#hp .fill{height:100%;background:linear-gradient(90deg,#7a1712,#c9412f);width:100%;transition:width .25s}
+#hp .lbl{font-family:Cinzel,serif;font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:6px;text-shadow:0 1px 4px #000}
+#hour{display:flex;align-items:center;gap:10px;margin-top:10px}
+#hour .ring{width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--gold) var(--p,0%),rgba(255,255,255,.08) 0);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(232,184,106,.4)}
+#hour .ring::after{content:"";width:28px;height:28px;border-radius:50%;background:#0b0806}
+#hour.ready .ring{box-shadow:0 0 18px 3px rgba(240,190,100,.7),0 0 0 1px var(--gold);animation:pulse 1.2s infinite}
+#hour .t{font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#bfae8e;text-shadow:0 1px 4px #000}
+#hour.ready .t{color:var(--gold2)}
+@keyframes pulse{50%{box-shadow:0 0 28px 6px rgba(240,190,100,.9),0 0 0 1px var(--gold)}}
+#obj{position:fixed;left:34px;top:30px;font-family:Cinzel,serif;font-size:13px;letter-spacing:.14em;color:#e9dcc0;text-shadow:0 1px 6px #000;max-width:46vw;opacity:0;transition:opacity .6s}
+#obj.on{opacity:1}
+#obj::before{content:"";display:inline-block;width:7px;height:7px;transform:rotate(45deg);background:var(--gold);margin-right:12px;vertical-align:2px}
+#prompt{position:fixed;left:50%;top:62%;transform:translateX(-50%);font-family:Cinzel,serif;letter-spacing:.14em;font-size:15px;color:#fff3dc;text-shadow:0 0 12px #000,0 0 3px #000;opacity:0;transition:opacity .3s;text-align:center;white-space:nowrap}
+#prompt.on{opacity:1}
+#prompt kbd{display:inline-block;min-width:28px;padding:2px 8px;margin:0 4px;border:1px solid var(--gold);border-radius:4px;color:var(--gold2);font:600 14px Cinzel,serif;background:rgba(0,0,0,.5)}
+#prompt.big{font-size:22px;top:50%}
+#toast{position:fixed;right:40px;top:34px;font-style:italic;font-size:20px;color:#efe1c4;text-shadow:0 1px 8px #000;opacity:0;transition:opacity .8s;text-align:right}
+#toast.on{opacity:1}
+#boss{position:fixed;left:50%;top:5.5vh;transform:translateX(-50%);width:min(560px,70vw);text-align:center;opacity:0;transition:opacity .6s}
+#boss.on{opacity:1}
+#boss .n{font-family:Cinzel,serif;letter-spacing:.3em;font-size:14px;color:#f1dfb9;text-shadow:0 1px 6px #000;margin-bottom:6px}
+#boss .bar{height:5px;background:rgba(0,0,0,.6);border:1px solid rgba(232,184,106,.3)}
+#boss .fill{height:100%;background:linear-gradient(90deg,#5e0f0b,#b8322a);width:100%;transition:width .2s}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:auto;background:radial-gradient(ellipse at 50% 70%,rgba(140,52,18,.28),transparent 60%),linear-gradient(#050403cc,#050403ee);transition:opacity 1.2s}
+#title.off{opacity:0;pointer-events:none}
+#title h1{font-family:Cinzel,serif;font-weight:600;font-size:clamp(40px,8vw,104px);letter-spacing:.14em;margin:0;line-height:1;color:#f1e3c6;text-shadow:0 0 60px rgba(230,120,50,.45)}
+#title .tag{font-style:italic;font-size:clamp(18px,2vw,24px);color:#c9b996;margin:18px 0 42px}
+#title button{font:600 18px Cinzel,serif;letter-spacing:.22em;color:#f3e6cc;background:transparent;border:1px solid rgba(232,184,106,.5);padding:14px 46px;margin:6px;cursor:pointer;min-width:260px;transition:background .2s,border-color .2s}
+#title button:hover,#title button:focus-visible{background:rgba(232,184,106,.12);border-color:var(--gold);outline:none}
+#title button[disabled]{opacity:.35;cursor:wait}
+#title .keys{margin-top:38px;font-size:15px;color:#a8977a;line-height:1.9;max-width:640px}
+#title .keys b{font-family:Cinzel,serif;font-weight:600;color:#dcc79f;font-size:13px;letter-spacing:.08em}
+#load{margin-top:18px;width:min(320px,70vw);height:2px;background:rgba(232,184,106,.15)}
+#load div{height:100%;width:0;background:var(--gold);transition:width .2s}
+#loadt{font-size:14px;color:#9d8d70;margin-top:8px;font-style:italic}
+#pause{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,4,3,.78);pointer-events:auto;text-align:center}
+#pause.on{display:flex}
+#pause h2{font-family:Cinzel,serif;letter-spacing:.3em;font-weight:600;color:#efdfbf;margin:0 0 24px}
+#pause button{font:600 16px Cinzel,serif;letter-spacing:.2em;color:#f3e6cc;background:transparent;border:1px solid rgba(232,184,106,.45);padding:12px 40px;margin:6px;cursor:pointer;min-width:240px}
+#pause button:hover{background:rgba(232,184,106,.12)}
+#pause .keys{margin-top:24px;color:#a8977a;font-size:15px;line-height:1.8}
+#end{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;pointer-events:auto;background:#000}
+#end.on{display:flex}
+#end .roll{position:absolute;top:100%;width:min(720px,90vw);text-align:center;animation:roll linear forwards}
+#end .roll h2{font-family:Cinzel,serif;font-size:clamp(30px,4vw,52px);letter-spacing:.14em;color:#f1e1c0;margin:0 0 8px;font-weight:600}
+#end .roll h3{font-family:Cinzel,serif;font-size:14px;letter-spacing:.4em;color:var(--gold);margin:60px 0 14px;font-weight:400}
+#end .roll p{font-size:21px;color:#d8ccb5;margin:0 0 18px;line-height:1.5}
+#end .roll .sm{font-size:16px;color:#9b8d74}
+#end .again{position:fixed;bottom:26px;right:30px;font:600 14px Cinzel,serif;letter-spacing:.2em;color:#e9dab8;background:transparent;border:1px solid rgba(232,184,106,.4);padding:10px 24px;cursor:pointer}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+#err{position:fixed;left:10px;bottom:10px;color:#f88;font:12px monospace;white-space:pre-wrap;max-width:90vw;pointer-events:none}
+@media(max-width:600px){#hp{left:16px;bottom:18px}#obj{left:16px;top:16px}#choices button{padding:10px 24px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){#end .roll{animation-duration:1ms!important;top:4%}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<div id="title">
+  <h1>THE STILL HOUR</h1>
+  <div class="tag">The sun has not moved in forty days.</div>
+  <button id="bNew" disabled>Loading…</button>
+  <button id="bCont" style="display:none">Continue</button>
+  <div id="load"><div></div></div>
+  <div id="loadt">Gathering the dead…</div>
+  <div class="keys">
+    <b>WASD</b> move · <b>MOUSE</b> look · <b>SHIFT</b> run<br>
+    <b>LEFT CLICK</b> strike · <b>RIGHT CLICK</b> guard (time it to parry)<br>
+    <b>SPACE</b> dodge · <b>E</b> the Stillness · <b>F</b> interact · <b>ESC</b> pause<br>
+    Sound on. Best played full screen.
+  </div>
+</div>
+<div class="layer" id="bars"></div>
+<div class="layer" id="hud">
+  <div id="hp"><div class="lbl">CAEL</div><div class="bar"><div class="fill"></div></div>
+    <div id="hour"><div class="ring"></div><div class="t">THE HOUR</div></div></div>
+</div>
+<div id="obj"></div>
+<div id="boss"><div class="n"></div><div class="bar"><div class="fill"></div></div></div>
+<div id="prompt"></div>
+<div id="toast"></div>
+<div id="sub"><div class="who"></div><div class="line"></div></div>
+<div id="choices"></div>
+<div class="layer" id="card"><div class="n"></div><div class="t"></div><div class="s"></div></div>
+<div class="layer" id="flash"></div>
+<div class="layer" id="fade"></div>
+<div id="pause"><h2>PAUSED</h2><button id="bRes">Resume</button><button id="bRestart">Restart chapter</button>
+  <div class="keys">WASD move · Mouse look · Shift run<br>Left click strike · Right click guard / parry<br>Space dodge · E the Stillness · F interact</div></div>
+<div id="end"><div class="roll"></div><button class="again" id="bAgain">Return to title</button></div>
+<div id="err"></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
