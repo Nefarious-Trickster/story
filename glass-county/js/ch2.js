@@ -181,7 +181,7 @@ const SECTIONS = {
     const stopF = followMe(mercy, 2.4);
     const kett = npc('kett', LOOK.kett, -530, st.z + 6, Math.PI / 2); kett.play('Idle_Loop');
     // Kett finds them halfway down the street
-    await E.until(() => P.a.pos.x < -505);
+    window.__goal = V3(-508, 0, st.z); await E.until(() => P.a.pos.x < -505); window.__goal = null;
     stopF();
     await cutIn();
     const kx = P.a.pos.x - 3.2, kz = st.z + 0.5;

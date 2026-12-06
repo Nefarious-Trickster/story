@@ -70,7 +70,7 @@ export function hitscan(o, d, range, dmg, src, muzzle) {
   }
   if (wallHit) { end = wallHit; best = null; fx.dust(wallHit, 0x8a7a68, 4, 0.35); if (Math.random() < 0.4) AU.ric(wallHit.distanceTo(E.camera.position)); }
   if (muzzle) fx.tracer(muzzle, end);
-  if (best) { best.damage(dmg * (part === 'head' ? 2.6 : 1), d, part, src); fx.blood(end, d); if (!wallHit && best.flesh !== false) {} else fx.spark(end); }
+  if (best) { best.damage(dmg * (part === 'head' ? 2.6 : 1), d, part, src); if (best.flesh !== false) fx.blood(end, d); else fx.spark(end); }
   else if (!wallHit) { const gp = end.clone(); gp.y = E.world.height(gp.x, gp.z); if (end.y - gp.y < 2) fx.dust(gp, 0x9a8a72, 3, 0.3); }
   return best;
 }
