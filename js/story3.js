@@ -50,11 +50,11 @@ export async function CH4() {
   await say('GORM', 'You remember the oath now? Go on. Say it.');
   C.close(P.a, { fov: 30 });
   await say('CAEL', 'Even the bad hours. Especially the bad ones.');
-  C.close(gorm, { fov: 30, h: 2.0, dolly: 0.25 });
+  C.close(gorm, { fov: 30, dolly: 0.25 });
   await say('GORM', 'Then you know what has to happen.');
   C.close(P.a, { fov: 28 });
   await say('CAEL', 'She\'s my daughter, Gorm.');
-  C.close(gorm, { fov: 28, h: 2.0 });
+  C.close(gorm, { fov: 28, });
   await E.wait(0.8);
   await say('GORM', 'She was.', { dur: 2.2 });
   await say('GORM', 'Draw your sword. I won\'t ask again.');

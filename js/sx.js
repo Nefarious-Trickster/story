@@ -107,8 +107,8 @@ export function pose(model, x, z, yaw, clip, t = 0.5, o = {}) {
   const act = a.play(clip, { loop: false, fade: 0 }); act.time = a.clipDur(clip) * t; a.mixer.update(0); act.paused = true;
   G.npcs.push(a); return a;
 }
-export function ghost(a, color = 0xffd890, op = 0.55) {
-  for (const m of a.mats) { m.transparent = true; m.opacity = op; m.emissive.set(color).multiplyScalar(0.55); m.depthWrite = false; }
+export function ghost(a, color = 0xffd890, op = 0.7) {
+  for (const m of a.mats) { m.transparent = true; m.opacity = op; m.emissive.set(color).multiplyScalar(0.3); m.depthWrite = false; }
   a.flashA = 0; a.update = ((u) => function (dt) { this.mixer.update(dt * this.timeFactor()); })(a.update);
 }
 // save

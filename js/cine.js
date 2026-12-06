@@ -100,7 +100,7 @@ export const C = {
   ots(a, b, o = {}) {
     const side = (o.side ?? 1) * 1.9, dist = o.dist ?? 3.5, h = o.h ?? 2.3;
     const pa = a.pos, pb = b.pos; const dir = V3(pb.x - pa.x, 0, pb.z - pa.z).normalize(); const right = V3(dir.z, 0, -dir.x);
-    const look = pb.clone().add(V3(0, (o.lookH ?? 1.9) * (b.root.scale.y || 1), 0));
+    const look = pb.clone().add(V3(0, (o.lookH ?? 1.65) * (b.root.scale.y || 1), 0));
     let pos = null;
     for (const [sm, dm] of [[1, 1], [1.7, 1], [1, 0.7], [-1, 1], [2.4, 0.8]]) {
       const c = pa.clone().addScaledVector(dir, -dist * dm).addScaledVector(right, side * 0.9 * sm).add(V3(0, h, 0));
@@ -112,11 +112,11 @@ export const C = {
   // close-up on an actor's face
   close(a, o = {}) {
     const f = a.forward(); const right = V3(f.z, 0, -f.x); const sc = a.root.scale.y;
-    const eye = a.pos.clone().add(V3(0, (o.h ?? 2.05) * sc, 0));
+    const eye = a.pos.clone().add(V3(0, (o.h ?? 1.72) * sc, 0));
     const sd = o.side ?? 0.6, sd0 = Math.abs(sd) < 0.3 ? 0.6 : sd;
     let pos = null;
     for (const [s2, dm] of [[sd, 1], [sd0 * 1.8, 1], [-sd0 * 1.8, 1], [sd0 * 1.4, 0.7], [-sd0 * 1.4, 0.7], [sd0 * 3, 0.85]]) {
-      const c = eye.clone().addScaledVector(f, (o.dist ?? 3.2) * sc * dm).addScaledVector(right, s2 * sc).add(V3(0, (o.up ?? 0.1) * sc, 0));
+      const c = eye.clone().addScaledVector(f, (o.dist ?? 3.2) * sc * dm).addScaledVector(right, s2 * sc).add(V3(0, (o.up ?? 0.12) * sc, 0));
       if (!pos) pos = c; if (!this.blocked(c, eye, [a])) { pos = c; break; }
     }
     if (o.dolly) return this.shot({ from: pos, to: pos.clone().addScaledVector(f, -o.dolly), look: eye, dur: o.dur ?? 6, fov: o.fov ?? 32, fov0: o.fov ?? 32, ease: t => t, noWait: true, hold: true, hand: 1 });

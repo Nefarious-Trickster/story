@@ -338,20 +338,20 @@ async function bridge() {
   AU.taiko && AU.thud(0.9); await E.wait(0.4); AU.thud(0.9);
   C.shot({ from: V3(0, 1.2, -18), to: V3(0, 1.4, -17), look: V3(0, 2.5, 15), dur: 4, fov: 22 });
   await E.wait(1.2);
-  C.close(gorm, { fov: 30, h: 2.0, dist: 3, side: 0.3, dolly: 0.3 });
+  C.close(gorm, { fov: 30, dist: 3, side: 0.3, dolly: 0.3 });
   AU.setMood('tension');
   await say('???', 'CAEL!');
   await say('???', 'Forty days, brother! Forty days I\'ve rung bells over the dead with my own two hands!');
   C.ots(gorm, P.a, { side: -1, fov: 24, dist: 3, h: 2.6 });
   await say('CAEL', 'Who are you?');
-  C.close(gorm, { fov: 28, h: 2.0, dist: 3, side: -0.3 });
+  C.close(gorm, { fov: 28, dist: 3, side: -0.3 });
   await E.wait(0.6);
   await say('???', 'Who am I.', { dur: 2 });
   await say('GORM', 'You hear that, lads? He doesn\'t remember. He takes the sun out of the sky and he doesn\'t even remember.');
   await say('GORM', 'Give back the Hour, Cael, and I\'ll make it quick. For old times.');
   C.close(iso.a, { fov: 30, h: 1.95 });
   await say('ISOLDE', 'Gorm, wait — he doesn\'t know! He doesn\'t know what he—');
-  C.close(gorm, { fov: 30, h: 2.0, dist: 3, side: 0.3 });
+  C.close(gorm, { fov: 30, dist: 3, side: 0.3 });
   await say('GORM', 'Then he dies not knowing. LOOSE!');
   // fire arrows
   AU.setMood('boss');
@@ -432,7 +432,7 @@ async function bridge() {
   placePlayer(0, -52, 0); iso.a.pos.set(1.6, w.h(1.6, -53), -53); iso.state = 'script'; iso.a.lookAtNow(V3(0, 0, 10));
   C.shot({ from: V3(-2, 1.5, -56), to: V3(-1.5, 1.7, -57), look: V3(0, 2.5, 15), dur: 5, fov: 30 });
   await E.wait(1);
-  C.close(gorm, { fov: 30, h: 2.0, dist: 3 });
+  C.close(gorm, { fov: 30, dist: 3 });
   await say('GORM', 'There\'s no road the Hour can\'t find you on, Cael!');
   await say('GORM', 'The Abbey won\'t save you. Osric won\'t save you. Ask him! Ask the old man what you did!');
   for (const m of men) drop(m); drop(gorm);
@@ -520,7 +520,7 @@ export async function CH3() {
   await memories();
   // back
   w = abbeyWorld();
-  placePlayer(0, -39, Math.PI);
+  placePlayer(0, -38.6, 0);
   iso = ally('Rogue_Hooded', 2.2, -36, { show: ['Knife', 'Knife_Offhand'] }); iso.a.lookAtNow(P.pos);
   const os = ally('Mage', -2, -38, { tint: 0xb0a8c0, show: ['2H_Staff'], style: 'magic', name: 'Osric' }); os.a.lookAtNow(P.pos);
   cine(true); P.a.play('Sit_Floor_Idle'); P.state = 'script';
@@ -585,13 +585,13 @@ export async function CH3() {
   C.close(P.a, { fov: 28, dolly: 0.3 });
   await E.wait(1);
   await say('CAEL', '...Gorm.');
-  C.close(gorm, { fov: 30, h: 2.0 });
+  C.close(gorm, { fov: 30, });
   await say('GORM', 'There it is.');
   await say('GORM', 'I held her at her naming, Cael. I taught her to whistle. I loved her too.');
   await say('GORM', 'And I am telling you, as the last man alive who still loves you: let her go.');
   C.close(P.a, { fov: 30 });
   await say('CAEL', 'I can\'t.');
-  C.close(gorm, { fov: 30, h: 2.0, dolly: 0.2 });
+  C.close(gorm, { fov: 30, dolly: 0.2 });
   await say('GORM', 'Then I\'ll make you.');
   await say('GORM', 'Isolde. Good work. You brought him right where I needed him.');
   C.close(iso.a, { fov: 30 });
@@ -641,13 +641,13 @@ export async function CH3() {
 async function memories() {
   const w = setWorld({
     seed: 61, amp: 0.6, bump: 0.3,
-    sky: { top: 0xf8e8c8, mid: 0xf0d6a0, hor: 0xffe2b0, sunC: 0xfff0d0, sunDir: V3(0, 0.3, -1), sunSize: 8, stars: 0, clouds: 0.6 },
-    fog: { color: 0xe6cc9c, density: 0.035 },
-    hemi: { sky: 0xfff0d8, ground: 0x8a7050, int: 1.0 }, sun: { color: 0xffe0b0, int: 1.6 },
+    sky: { top: 0x8a6a48, mid: 0xb89468, hor: 0xd8b07a, sunC: 0xfff0d0, sunDir: V3(0, 0.3, -1), sunSize: 8, stars: 0, clouds: 0.6 },
+    fog: { color: 0x9a7c56, density: 0.03 },
+    hemi: { sky: 0xfff0d8, ground: 0x8a7050, int: 0.85 }, sun: { color: 0xffe0b0, int: 1.5 },
     groundCfg: { c1: 0xb89a68, c2: 0xd0b480, c3: 0x8a7450 },
     grass: { count: 9000, area: 30, x: 0, z: -14, color: 0xe8c878, color2: 0xb89048, glow: 0x5a4420 },
     bounds: { x0: -10, x1: 10, z0: -60, z1: 6 }, ash: 900, ashColor: 0xffe8b0, ashMode: 'ember',
-    grade: { sat: 0.7, contrast: 1.05 }, exposure: 1.1,
+    grade: { sat: 0.7, contrast: 1.05 }, exposure: 0.85,
   });
   E.grade.uniforms.uMem.value = 0.6;
   const P = G.player; placePlayer(0, 4, Math.PI);
