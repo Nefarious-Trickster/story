@@ -306,7 +306,7 @@ async function ch1() {
   await say('BRAM', 'But the lanterns gutter when the Toll comes.');
   C.ots(bram, G.player.a, { side: -1, fov: 36 });
   await say('CAEL', 'The Toll?');
-  C.close(bram, { fov: 30, dolly: 0.3 });
+  C.close(bram, { dist: 3.8, h: 1.9, fov: 30, dolly: 0.3 });
   await say('BRAM', 'A bell that isn\'t there. You\'ll hear it. Then they come.');
   await say('BRAM', 'We caught one of Gorm\'s red-cloaks skulking by the well. A Bellwright. Says the Hour is a man\'s doing, not the gods\'.');
   C.close(iso.a, { fov: 30, side: -0.5 });
@@ -355,13 +355,13 @@ async function ch1() {
     for (const l of L) { l.base *= 0.6; l.upd(); }
     for (const ll of w.lights) if (!L.some(l => l.rec === ll)) ll.base *= 0.7;
     if (i === 0) C.shot({ from: V3(-11.5, 1.6, 6.5), to: V3(-11, 2.2, 5.5), look: V3(-9.4, 3, 4.6), dur: 2.5, fov: 34 });
-    if (i === 1) C.close(bram, { fov: 30, dolly: 0.3 });
+    if (i === 1) C.close(bram, { dist: 3.8, h: 1.9, fov: 30, dolly: 0.3 });
     if (i === 2) C.shot({ from: V3(0, 14, 30), to: V3(0, 18, 34), look: V3(0, 0, 0), dur: 3, fov: 50 });
     await E.wait(1.9);
   }
   E.scene.fog.density = 0.034;
   for (const l of L) l.upd();
-  C.close(bram, { fov: 34, side: -0.6 });
+  C.close(bram, { dist: 3.8, h: 1.9, fov: 34, side: -0.6 });
   await say('BRAM', 'The Toll! Everyone inside! Knight, keep the lanterns burning, or we\'re all dead!');
   for (const v of vill) drop(v); drop(bram);
   rook.visible = false; rook.root.visible = false;
@@ -419,7 +419,7 @@ async function ch1() {
   C.ots(P.a, bram2, { side: -1, fov: 34 });
   await say('BRAM', 'In Hollowmere, the one who\'s wronged passes judgment.');
   await say('BRAM', 'But the Toll came here following you, knight. So the judgment is yours.');
-  C.close(rook, { fov: 30, h: 1.2, up: 0.2, side: 0.5, dolly: 0.3 });
+  C.close(rook, { fov: 30, h: 1.25, up: 0.3, dist: 3.2, side: 0.5, dolly: 0.3 });
   await say('ROOK', 'Do it. Go on.');
   await say('ROOK', 'Gorm will ring the bell over your grave anyway. He\'s the only one of us who remembers what you did.');
   C.close(P.a, { fov: 30, dolly: 0.25 });
@@ -431,7 +431,7 @@ async function ch1() {
     await say('CAEL', 'Get up.');
     rook.play('Sit_Floor_StandUp', { loop: false, force: true });
     await say('CAEL', 'Go back to Gorm. Tell him I\'m coming to ask him myself.');
-    C.close(rook, { fov: 32, dolly: 0.3 });
+    C.close(rook, { fov: 32, h: 1.25, up: 0.3, dist: 3.2, dolly: 0.3 });
     await say('ROOK', '...You\'re not what he said you\'d be.');
     walkTo(rook, 0, 30, { speed: 5 }).then(() => drop(rook));
     await E.wait(1.2);

@@ -116,7 +116,7 @@ export const C = {
     const sd = o.side ?? 0.6, sd0 = Math.abs(sd) < 0.3 ? 0.6 : sd;
     let pos = null;
     for (const [s2, dm] of [[sd, 1], [sd0 * 1.8, 1], [-sd0 * 1.8, 1], [sd0 * 1.4, 0.7], [-sd0 * 1.4, 0.7], [sd0 * 3, 0.85]]) {
-      const c = eye.clone().addScaledVector(f, (o.dist ?? 2.6) * sc * dm).addScaledVector(right, s2 * sc).add(V3(0, (o.up ?? 0.1) * sc, 0));
+      const c = eye.clone().addScaledVector(f, (o.dist ?? 3.2) * sc * dm).addScaledVector(right, s2 * sc).add(V3(0, (o.up ?? 0.1) * sc, 0));
       if (!pos) pos = c; if (!this.blocked(c, eye, [a])) { pos = c; break; }
     }
     if (o.dolly) return this.shot({ from: pos, to: pos.clone().addScaledVector(f, -o.dolly), look: eye, dur: o.dur ?? 6, fov: o.fov ?? 32, fov0: o.fov ?? 32, ease: t => t, noWait: true, hold: true, hand: 1 });
