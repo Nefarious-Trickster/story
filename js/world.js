@@ -37,7 +37,7 @@ void main(){vec3 d=normalize(vDir);float y=d.y;
 
 export class World {
   constructor(cfg) {
-    this.cfg = cfg; this.objs = []; this.colliders = []; this.segs = []; this.lights = []; this.ups = []; this.fires = [];
+    this.cfg = cfg; this.objs = []; this.colliders = []; this.camBlockers = []; this.segs = []; this.lights = []; this.ups = []; this.fires = [];
     this.flat = cfg.flat || []; this.seed = cfg.seed || 1; this.amp = cfg.amp ?? 3; this.bump = cfg.bump ?? 1; this.heightFn = cfg.heightFn;
     const S = E.scene;
     S.fog = new THREE.FogExp2(new THREE.Color(cfg.fog?.color ?? 0x3a2a26), cfg.fog?.density ?? 0.018);
@@ -152,6 +152,11 @@ export class World {
     if (o.shadow === false) obj.traverse(m => { if (m.isMesh) m.castShadow = false; });
     this.addObj(obj);
     if (o.r) this.colliders.push({ x, z, r: o.r });
+    // big solid props block the follow camera
+    if (o.camBlock !== false) {
+      obj.updateMatrixWorld(true); const sz = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+      if (sz.y > 1.6 && Math.max(sz.x, sz.z) > 1.4) this.camBlockers.push(obj);
+    }
     return obj;
   }
   wall(x1, z1, x2, z2, r = 0.6) { this.segs.push({ x1, z1, x2, z2, r }); }

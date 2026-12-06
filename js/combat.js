@@ -80,6 +80,7 @@ export function snapCam() {
   const p = G.player; if (!p) return;
   camT.copy(p.a.pos).add(V3(0, 1.9, 0)); camRig(1 / 60, true);
 }
+const camRay = new THREE.Raycaster();
 function camRig(dt, snap) {
   const p = G.player; const inp = E.input;
   if (G.control || G.camFree) {
@@ -98,6 +99,16 @@ function camRig(dt, snap) {
   camP.copy(camT).add(off).addScaledVector(right, 0.55);
   const gy = G.world ? G.world.h(camP.x, camP.z) + (G.world.camFloor ?? 0.6) : -1e9; if (camP.y < gy) camP.y = gy;
   if (G.world && G.world.camCeil && camP.y > G.world.camCeil) camP.y = G.world.camCeil;
+  // keep walls and big props from swallowing the camera
+  const piv = camT.clone().addScaledVector(right, 0.3), dir = camP.clone().sub(piv), full = dir.length(); dir.normalize();
+  let lim = full;
+  if (G.world && G.world.camBlockers.length && full > 0.5) {
+    camRay.set(piv, dir); camRay.far = full + 0.3;
+    const hit = camRay.intersectObjects(G.world.camBlockers, true)[0];
+    if (hit) lim = Math.max(1.1, hit.distance - 0.35);
+  }
+  G._cl = snap ? lim : Math.min(lim, (G._cl ?? full) + E.rdt * 3.5);
+  if (G._cl < full) camP.copy(piv).addScaledVector(dir, G._cl);
   E.camera.position.copy(camP);
   E.camera.lookAt(camT.clone().addScaledVector(right, 0.55));
   const fov = E.stillOn ? 56 : 50; E.camera.fov = lerp(E.camera.fov, fov, Math.min(1, E.rdt * 4)); E.camera.updateProjectionMatrix();
