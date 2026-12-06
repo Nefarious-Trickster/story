@@ -78,6 +78,11 @@ export async function CH4() {
   // ---------- judgement ----------
   cine(true); AU.setMood('none');
   for (const e of G.enemies) if (e !== b) e.dispose();
+  { // give the two of them room so the camera can see both faces
+    const d = V3(P.pos.x - b.a.pos.x, 0, P.pos.z - b.a.pos.z); if (d.lengthSq() < 0.01) d.set(0, 0, 1);
+    d.normalize().applyAxisAngle(V3(0, 1, 0), 0.5);
+    G.player.setPos(b.a.pos.x + d.x * 2.9, b.a.pos.z + d.z * 2.9, 0);
+  }
   b.a.play('Sit_Floor_Down', { loop: false, force: true }); b.a.lookAtNow(P.pos);
   P.a.lookAtNow(b.a.pos);
   const mid = b.a.pos.clone().lerp(P.pos, 0.5);
