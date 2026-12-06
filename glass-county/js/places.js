@@ -1,7 +1,8 @@
 import { THREE, E } from './engine.js';
 import { A, prop } from './assets.js';
-import { MAP, height, slope, COLLIDERS, pushOut, buildTerrain, buildSky, scatter, buildRiver, triMat, rng, deadTree } from './world.js';
+import { MAP, height, slope, COLLIDERS, pushOut, boxBlocks, buildTerrain, buildSky, scatter, buildRiver, triMat, rng, deadTree } from './world.js';
 import { buildRows, wallPush, wallBlocks, wallClearFrac } from './rows.js';
+import { buildLowgate, townBlockers } from './lowgate.js';
 
 export const SPOTS = {}; // named positions for scripting
 export const LIGHTS = [];
@@ -11,7 +12,7 @@ export function buildWorld(onStep = () => {}) {
   E.world = {
     height, slope,
     collide(p, r) { pushOut(p, r); wallPush(p, r); },
-    blocks: (a, b) => wallBlocks(a, b),
+    blocks: (a, b) => wallBlocks(a, b) || boxBlocks(a, b),
     camClear: (a, b) => wallClearFrac(a, b),
     blockers: BLOCKERS,
   };
@@ -19,7 +20,7 @@ export function buildWorld(onStep = () => {}) {
   buildTerrain(); onStep(0.45);
   buildRiver(); scatter(); onStep(0.6);
   buildRows(); onStep(0.8);
-  buildCamp(); buildSalvage(); buildTower(); buildLookout(); onStep(1);
+  buildCamp(); buildSalvage(); buildTower(); buildLookout(); buildLowgate(); BLOCKERS.push(...townBlockers()); onStep(1);
   E.world.sky = sky;
   return E.world;
 }
@@ -207,7 +208,7 @@ function buildTower() { // the lift tower ("the Chute"), visible across the Basi
   const lights = []; for (const y of [40, 80, 120, H + 9]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.8, 8, 6), lm); l.position.set(6.5, y, 6.5); g.add(l); lights.push(l); }
   E.add(() => { const on = Math.sin(E.time * 2.4) > 0.6; lights.forEach(l => l.visible = on); });
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  place(g, t.x, t.z); COLLIDERS.push({ x: t.x, z: t.z, r: 9 });
+  place(g, t.x, t.z); for (const [x, z] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) COLLIDERS.push({ x: t.x + x, z: t.z + z, r: 0.9 });
 }
 function buildLookout() {
   SPOTS.start = new THREE.Vector3(MAP.lookout.x + 60, 0, MAP.lookout.z - 96);

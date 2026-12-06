@@ -43,6 +43,11 @@ function baseH(x, z) {
     const d = Math.hypot(x - M.x, z - M.z) / M.r + (fbm(x / 30, z / 30, 3, 2) - 0.5) * 0.25;
     h += M.h * sstep(1.0, 0.82, d) + 3 * sstep(1.6, 1.0, d);
   }
+  // Lowgate sits on a levelled pad; the lift yard has its own pad to the north-west
+  for (const [P, r, lvl] of [[MAP.lowgate, 150, 0.4], [MAP.tower, 70, 0.6]]) {
+    const d = Math.hypot(x - P.x, z - P.z) / r + (fbm(x / 40, z / 40, 12, 2) - 0.5) * 0.12;
+    h = lerp(h, lvl + fbm(x / 30, z / 30, 13, 2) * 0.5, sstep(1.0, 0.72, d));
+  }
   // Breaker plateau (SE) with the canyon cut into it
   const c = MAP.camp; const pd = Math.hypot(x - c.x, z - c.z) / 300 + (fbm(x / 50, z / 50, 4, 3) - 0.5) * 0.2;
   const plateau = 34 * sstep(1.0, 0.85, pd);
@@ -119,6 +124,7 @@ export const TRAILS = [
   [[528, 446], [560, 470]],
   [[250, 100], [80, 170], [-200, 230], [-420, 280], [-520, 300]],
   [[-120, -740], [-260, -600], [-330, -380]],
+  [[-560, 312], [-580, 400], [-628, 480], [-640, 505]],
 ];
 export function pathAmt(x, z) {
   let a = 0; for (const t of TRAILS) { const [d] = polyDist(x, z, t); a = Math.max(a, sstep(7, 2.5, d + (vnoise(x / 6, z / 6, 11) - 0.5) * 3)); }
@@ -177,7 +183,7 @@ function updateSky(S) {
   // sun arc: sets in the west (-x) around 19:00
   const ang = (t - 13) / 12 * Math.PI; const el = Math.cos((t - 13) / 6.3 * Math.PI / 2) * 0.9;
   const sunDir = new THREE.Vector3(-Math.sin(ang) * 0.9, Math.max(el, -0.2), 0.35).normalize();
-  const night = sstep(18.9, 19.8, t);
+  const night = sstep(18.9, 19.8, t); E.nightK = night;
   const moonDir = new THREE.Vector3(0.45, 0.55, 0.7).normalize();
   const lightDir = night > 0.5 ? moonDir : sunDir;
   const focus = E.focus || E.camera.position;
@@ -227,7 +233,7 @@ export { triMat };
 export function scatter() {
   const r = rng(7);
   const inBasin = (x, z, pad = 0) => Math.max(Math.abs(x), Math.abs(z)) < MAP.inner - 20 - pad;
-  const nearCamp = (x, z, d) => Math.hypot(x - MAP.camp.x, z - MAP.camp.z) < d;
+  const nearCamp = (x, z, d) => Math.hypot(x - MAP.camp.x, z - MAP.camp.z) < d || Math.hypot(x - MAP.lowgate.x, z - MAP.lowgate.z) < 150 || Math.hypot(x - MAP.tower.x, z - MAP.tower.z) < 75;
   // boulders
   const rockM = triMat(A.tex.cliff_side_d, 1 / 4, 0xd8c8b8);
   const geos = [rockGeo(1), rockGeo(2), rockGeo(3), rockGeo(4)];
@@ -300,7 +306,39 @@ export function buildRiver() {
 }
 
 // ---------- collision against scattered colliders ----------
+export const BOXES = []; // oriented boxes {x,z,hw,hd,yaw} for buildings and walls
+export function addBox(x, z, hw, hd, yaw = 0) { const b = { x, z, hw, hd, yaw, c: Math.cos(yaw), s: Math.sin(yaw), R: Math.hypot(hw, hd) }; BOXES.push(b); return b; }
+// does the segment a-b pass through any building box? (boxes count as 4 m tall)
+export function boxBlocks(a, b) {
+  for (const B of BOXES) {
+    if (B.lowOnly) continue;
+    const ax = a.x - B.x, az = a.z - B.z, bx = b.x - B.x, bz = b.z - B.z;
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2, hl = Math.hypot(bx - ax, bz - az) / 2; if (mx * mx + mz * mz > (B.R + hl) * (B.R + hl)) continue;
+    const lax = ax * B.c - az * B.s, laz = ax * B.s + az * B.c, lbx = bx * B.c - bz * B.s, lbz = bx * B.s + bz * B.c;
+    let t0 = 0, t1 = 1; const dx = lbx - lax, dz = lbz - laz; let ok = true;
+    for (const [p0, d, h] of [[lax, dx, B.hw], [laz, dz, B.hd]]) {
+      if (Math.abs(d) < 1e-9) { if (Math.abs(p0) > h) { ok = false; break; } continue; }
+      let u0 = (-h - p0) / d, u1 = (h - p0) / d; if (u0 > u1) [u0, u1] = [u1, u0]; t0 = Math.max(t0, u0); t1 = Math.min(t1, u1); if (t0 > t1) { ok = false; break; }
+    }
+    if (!ok) continue;
+    const y = a.y + (b.y - a.y) * ((t0 + t1) / 2) - height(B.x, B.z); if (y < (B.top ?? 4.5)) return true;
+  }
+  return false;
+}
 export function pushOut(p, rad) {
+  for (const b of BOXES) {
+    const dx = p.x - b.x, dz = p.z - b.z; if (dx * dx + dz * dz > (b.R + rad) * (b.R + rad)) continue;
+    // into the box's frame (yaw rotates local +z toward world (sin, cos))
+    const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c;
+    const qx = clamp(lx, -b.hw, b.hw), qz = clamp(lz, -b.hd, b.hd);
+    let ox = lx - qx, oz = lz - qz, d = Math.hypot(ox, oz);
+    if (d >= rad) continue;
+    let nx, nz, push;
+    if (d > 1e-5) { nx = ox / d; nz = oz / d; push = rad - d; }
+    else { const px = b.hw - Math.abs(lx), pz = b.hd - Math.abs(lz); if (px < pz) { nx = Math.sign(lx) || 1; nz = 0; push = px + rad; } else { nx = 0; nz = Math.sign(lz) || 1; push = pz + rad; } }
+    const wx = nx * b.c + nz * b.s, wz = -nx * b.s + nz * b.c;
+    p.x += wx * push; p.z += wz * push;
+  }
   for (const c of COLLIDERS) {
     const dx = p.x - c.x, dz = p.z - c.z, d2 = dx * dx + dz * dz, R = c.r + rad;
     if (d2 < R * R && d2 > 1e-6) { const d = Math.sqrt(d2); p.x = c.x + dx / d * R; p.z = c.z + dz / d * R; }

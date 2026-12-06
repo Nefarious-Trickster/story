@@ -31,6 +31,8 @@ export default async function chapter1(story) {
   const cp = SAVE.get().cp1 || 0;
   G.onPlayerDeath = onDeath;
   setupCommon();
+  // resuming mid-chapter: the menu leaves the screen black, and only the opening fades itself in
+  if (cp > 0) setTimeout(() => C.fade(0, 1.4), 300);
   for (let i = cp; i < CPS.length; i++) {
     SAVE.set({ cp1: i });
     await SECTIONS[CPS[i]](i === cp);
@@ -183,7 +185,7 @@ const SECTIONS = {
       ['mercy', 'Underlined twice.', { to: 'jody', shot: 'keep' }],
     ]);
     await cutOut();
-    C.obj('Salvage parts for Hettie (0/3)');
+    C.obj('Salvage parts for Hettie (0/3)'); timeTo(18.55, 150);
     walkTo(mercy, s.x + 4, s.z + 16, { face: V3(s.x - 20, 0, s.z) });
     const parts = [
       { at: SPOTS.parts[0], label: 'Pull the servo', anim: 'Fixing_Kneeling', lines: [['jody', "Got the servo. It's heavy."], ['mercy', 'Big one or little one?'], ['jody', '…Big one.']] },
@@ -254,7 +256,7 @@ const SECTIONS = {
     await E.wait(0.5);
     await cutOut();
     // fight
-    AU.setMood('combat'); P.draw(true);
+    AU.setMood('combat'); P.draw(true); timeTo(18.72, 140);
     [royce, ...scav].forEach(g => { g.frozen = false; g.alert = true; });
     const ally = new Ally(mercy, { acc: 0.45, dmg: 35 });
     C.obj('Survive');
@@ -347,14 +349,20 @@ const SECTIONS = {
     (async () => { await walkTo(mercy, -124, -846, { run: true }); await walkTo(mercy, -124, -770, { run: true, speed: 5.0 }); await walkTo(mercy, -126, -742, { run: true }); })();
     // the closing wall ahead: across the corridor at z=-788, sliding in from the east
     const zA = -836, zB = -788;
-    const wb = addMover(-108, zB, true, -124, zB, 0); wb.mover.goal = 1; wb.mover.dur = 16;
+    const wb = addMover(-108, zB, true, -124, zB, 0); wb.mover.goal = 1; wb.mover.dur = 19;
+    window.__via = [[-124, -842]];
     const wa = addMover(-108, zA, true, -124, zA, 0);
     let behind = false, caught = false, lost = false;
     const chase = E.add(() => {
       if (!behind && P.a.pos.z > zA + 4) { behind = true; wa.mover.goal = 1; wa.mover.dur = 5; chatter([['mercy', 'Come on, come on!']]); }
-      if (behind && sh.pos.z > zA - 6) { sh.chase = false; sh.target = V3(-124, 0, zA - 14); }
+      if (behind && !lost && sh.pos.z > zA - 6) { sh.chase = false; sh.target = V3(-124, 0, zA - 14); }
       if (!caught && sh.alive && Math.hypot(sh.pos.x - P.a.pos.x, sh.pos.z - P.a.pos.z) < 3.2 && P.alive) { caught = true; P.damage(999); }
-      if (!lost && wb.mover.t >= 1 && P.a.pos.z < zB - 1 && P.alive) { lost = true; chatter([['mercy', 'MARSH!']]); }
+      if (!lost && wb.mover.t >= 1 && P.a.pos.z < zB - 1 && P.alive) {
+        // shut in: the walker comes back for you
+        lost = true; chatter([['mercy', 'Marsh! Marsh, where are you?']]);
+        wa.mover.goal = 0; wa.mover.dur = 5; AU.grind(true, 0.8); sh.chase = true; sh.target = P.a; sh.stopAt = 0.5;
+        E.wait(9).then(() => { if (P.alive && !P.god) P.damage(999); });
+      }
     });
     await waitNear(V3(-124, 0, -760), 8);
     E.remove(chase); AU.grind(false); C.obj('Get to Dime');
