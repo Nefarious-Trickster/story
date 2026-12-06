@@ -3,7 +3,7 @@ const keys = h => h.replace(/\{(\w+)\}/g, (m, a) => a in BIND ? `<b>${K(a)}</b>`
 import { AU } from './audio.js';
 import { ACTORS } from './actor.js';
 import { HORSES } from './horse.js';
-import { guard, newShot, hitDist } from './camguard.js';
+import { guard, newShot, clearTo } from './camguard.js';
 
 const $ = id => document.getElementById(id);
 const camLook = V3();
@@ -141,7 +141,7 @@ export const C = {
   stop() { shotFn = null; },
   blocked(from, to, skip = []) {
     if (E.world.camClear && E.world.camClear(from, to) < 0.98) return true;
-    if (hitDist(to, from) < to.distanceTo(from) - 0.15) return true;
+    if (!clearTo(to, from)) return true;
     // props and structures
     const d = to.clone().sub(from); const len = d.length(); ray.set(from, d.normalize()); ray.far = len - 0.25;
     if (ray.intersectObjects(E.world.blockers, false).length) return true;

@@ -8,12 +8,12 @@ import { ACTORS } from './actor.js';
 import { HORSES } from './horse.js';
 
 const ray = new THREE.Raycaster();
-let list = [], inst = [], builtAt = -1e9, builtN = -1;
+let list = [], inst = [], mats = [], builtAt = -1e9, builtN = -1;
 const tmpM = new THREE.Matrix4(), tmpMesh = new THREE.Mesh(), sph = new THREE.Sphere();
 
 function rebuild() {
   const roots = new Set(); for (const a of ACTORS) roots.add(a.root); for (const h of HORSES) if (h.root) roots.add(h.root);
-  list = []; inst = []; let n = 0;
+  list = []; inst = []; let n = 0; const ms = new Set();
   E.scene.traverse(o => {
     n++;
     if (!o.isMesh || o.isSkinnedMesh) return;
@@ -22,10 +22,11 @@ function rebuild() {
     if (!m || m.transparent || m.depthWrite === false || m.colorWrite === false) return;
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
     const R = g.boundingSphere.radius; if (R > 300) return; // terrain, sky, rim walls
+    ms.add(m);
     if (o.isInstancedMesh) { if (R < 0.25) return; inst.push({ o, ver: -1, s: null }); }
     else { o.updateWorldMatrix(true, false); sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (sph.radius < 0.3) return; list.push(o); }
   });
-  builtN = n; builtAt = E.time;
+  mats = [...ms]; builtN = n; builtAt = E.time;
 }
 const visible = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 function instSpheres(e) {
@@ -42,6 +43,11 @@ function instSpheres(e) {
 // distance from `from` along the segment to the first obstruction (Infinity if clear)
 export function hitDist(from, to) {
   if (E.time - builtAt > 2 || builtAt > E.time) rebuild();
+  // test both faces: a head inside a tent or doorway sees the wall from behind
+  const sides = mats.map(m => m.side); for (const m of mats) m.side = THREE.DoubleSide;
+  try { return hitDist0(from, to); } finally { mats.forEach((m, i) => { m.side = sides[i]; }); }
+}
+function hitDist0(from, to) {
   const d = to.clone().sub(from), len = d.length(); if (len < 0.05) return Infinity; d.divideScalar(len);
   let best = Infinity;
   // ground between
@@ -64,6 +70,8 @@ export function hitDist(from, to) {
   return best;
 }
 
+// is the line from a subject point to the camera clear, with a little room around the lens?
+export function clearTo(h, c) { const d = c.distanceTo(h); if (d < 0.05) return true; const past = c.clone().sub(h).multiplyScalar((d + 0.3) / d).add(h); return hitDist(h, past) >= d + 0.25; }
 // ---- the guard ----
 let key = 0; export function newShot() { key++; }
 const G = { key: -1, base: V3(), out: V3(1e9, 0, 0), rot: 0, lift: 0, pull: 0 };
@@ -89,13 +97,16 @@ export function guard(look) {
   G.sig = sig; G.sigKey = key;
   const centre = heads[0];
   const pts = heads.flatMap(h => [h, h.clone().add(V3(0, -0.55, 0))]);
-  const test = c => ({ clear: pts.every(h => hitDist(h, c) >= h.distanceTo(c) - 0.15) });
+  // and the middle of the frame around the main subject (left, right, above)
+  const frame = c => { const f = centre.clone().sub(c); const d = f.length(); f.divideScalar(d); const r = V3(f.z, 0, -f.x).normalize(); const w = d * Math.tan(E.camera.fov * Math.PI / 360) * 0.55;
+    return [centre.clone().addScaledVector(r, w * 1.4), centre.clone().addScaledVector(r, -w * 1.4), centre.clone().add(V3(0, w, 0))]; };
+  const test = c => ({ clear: pts.every(h => clearTo(h, c)) && frame(c).every(q => clearTo(q, c)) });
   let c = rotAbout(G.base, centre, G.rot, G.lift); let r = test(c);
   if (!r.clear) {
     // swing round the subject (and up) to the nearest clear angle; keep it for the rest of the shot
     let found = null;
     for (const lift of [0, 0.5, 1.1]) {
-      for (const a of [0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.15, -1.15, 1.6, -1.6]) {
+      for (const a of [0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.15, -1.15, 1.6, -1.6, 2.1, -2.1, 2.6, -2.6, Math.PI]) {
         const q = rotAbout(G.base, centre, a, lift); const gy = E.world.height(q.x, q.z) + 0.4; if (q.y < gy) q.y = gy;
         if (test(q).clear) { found = [a, lift]; break; }
       }
@@ -106,8 +117,8 @@ export function guard(look) {
   }
   if (!r.clear) {
     // last resort: pull in front of whatever is in the way of the main subject
-    const dist = centre.distanceTo(c), h = hitDist(centre, c);
-    if (h < dist) c = centre.clone().lerp(c, Math.max(0.5, h - 0.3) / dist);
+    const dist = centre.distanceTo(c), h = hitDist(centre, c.clone().sub(centre).multiplyScalar((dist + 0.3) / dist).add(centre));
+    if (h < dist + 0.25) c = centre.clone().lerp(c, Math.max(0.7, h - 0.35) / dist);
   }
   const gy = E.world.height(c.x, c.z) + 0.3; if (c.y < gy) c.y = gy;
   if (c.distanceToSquared(cam) > 1e-8) { cam.copy(c); E.camera.lookAt(look); }

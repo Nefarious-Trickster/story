@@ -77,7 +77,7 @@ async function talk(a, lines) {
 }
 // face to face: put Jody a couple of metres in front of someone before a talk, so the shots have room
 function squareUp(a, d = 1.9) { const f = a.forward(); P.a.setPos(a.pos.x + f.x * d, a.pos.z + f.z * d); P.a.faceNow(a.pos); }
-function calTent() { const t = SPOTS.c2Tents[1]; return V3(t.x + 1.2, 0, t.z + 2.4); }
+function calTent() { const t = SPOTS.c2Tents[1]; return V3(t.x + 1.0, 0, t.z + 3.4); } // in the open, just past the tent's mouth
 function layCal() { const cal = CAST.cal, p = calTent(); cal.setPos(p.x, p.z, 0.4); cal.play('LayToIdle', { loop: false, fade: 0, speed: 0 }); cal.root.position.y = height(p.x, p.z); cal.root.visible = true; }
 function dayPositions() {
   const c = C2, pr = CAST.pruitt, teo = CAST.teo, het = CAST.hettie, lou = CAST.lou; const p = calTent();
