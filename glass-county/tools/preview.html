@@ -23,7 +23,7 @@ const sex = q.get('s') || 'Male', outfit = q.get('o') || 'Ranger', hair = q.get(
 const [body, cloth, hr, ual1, ual2] = await Promise.all([load(`Superhero_${sex}_FullBody`), load(`${sex}_${outfit}`), load(hair), load('UAL1_Standard'), load('UAL2_Standard')]);
 window.CLIPS = [...ual1.animations, ...ual2.animations].map(c => c.name);
 const root = SkeletonUtils.clone(body.scene);
-const bones = {}; root.traverse(o => { if (o.isBone) bones[o.name] = o; });
+const bones = {}; root.traverse(o => { if (o.isBone) bones[o.name] = o; }); const bones2 = bones;
 function graft(src) {
   const c = SkeletonUtils.clone(src.scene); const list = [];
   c.traverse(o => { if (o.isSkinnedMesh) list.push(o); });
@@ -47,11 +47,39 @@ if (q.get('mask') !== '0') root.traverse(o => {
 });
 graft(cloth); graft(hr);
 S.add(root);
+if (q.get('horse')) {
+  const hz = await load('Horse'); const H = SkeletonUtils.clone(hz.scene); H.scale.setScalar(+q.get('hs') || 0.0033);
+  H.traverse(o => { if (o.isMesh) { o.geometry.computeVertexNormals(); o.material = new THREE.MeshStandardMaterial({ color: 0x8a8a88, roughness: 0.7, side: THREE.DoubleSide, flatShading: true }); } });
+  H.position.set(1.4, 0, -0.6); H.rotation.y = Math.PI / 2; S.add(H);
+  const hm = new THREE.AnimationMixer(H); const cl = hz.animations.find(c => c.name.includes(q.get('horse'))); hm.clipAction(cl).play(); hm.update(0.3);
+  H.updateMatrixWorld(true); const hb = new THREE.Box3().setFromObject(H, true); const hc = hb.getCenter(new THREE.Vector3());
+  H.position.x += 1.4 - hc.x; H.position.z += -0.8 - hc.z; H.position.y -= hb.min.y;
+  window.HINFO = [hb.min.toArray(), hb.max.toArray()];
+  
+}
+if (q.get('measure')) {
+  const hz = await load('Horse'); const H = SkeletonUtils.clone(hz.scene); H.scale.setScalar(0.0026); S.add(H); const res = {};
+  const bones = {}; H.traverse(o => { if (o.isBone) bones[o.name] = o; });
+  for (const cl of hz.animations) {
+    const m = new THREE.AnimationMixer(H); const a = m.clipAction(cl).play(); const N = 60; let mn = 1e9, mx = -1e9, ymn = 1e9; const xs = [];
+    for (let i = 0; i <= N; i++) { m.setTime(cl.duration * i / N); H.updateMatrixWorld(true); const p = bones.FrontFootL.getWorldPosition(new THREE.Vector3()); xs.push(+p.z.toFixed(2)); mn = Math.min(mn, p.z); mx = Math.max(mx, p.z); ymn = Math.min(ymn, p.y); }
+    const r = bones.root.getWorldPosition(new THREE.Vector3());
+    res[cl.name] = { dur: cl.duration, range: +(mx - mn).toFixed(2), ymin: +ymn.toFixed(2), root: r.toArray().map(v => +v.toFixed(2)), xs: xs.filter((_, i) => i % 6 == 0) };
+    a.stop();
+  }
+  // also the human UAL walk/jog/sprint pelvis + foot ranges
+  for (const n of ['Walk_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Fwd_Loop', 'Walk_Formal_Loop']) {
+    const cl = [...ual1.animations, ...ual2.animations].find(c => c.name === n); const m = new THREE.AnimationMixer(root); m.clipAction(cl).play(); let mn = 1e9, mx = -1e9;
+    for (let i = 0; i <= 60; i++) { m.setTime(cl.duration * i / 60); root.updateMatrixWorld(true); const p = bones2.foot_l.getWorldPosition(new THREE.Vector3()); mn = Math.min(mn, p.z); mx = Math.max(mx, p.z); }
+    res[n] = { dur: cl.duration, range: +(mx - mn).toFixed(2) }; m.stopAllAction();
+  }
+  window.MEAS = res; window.READY = true; throw 'done';
+}
 const mixer = new THREE.AnimationMixer(root);
 const all = [...ual1.animations, ...ual2.animations];
 mixer.clipAction(all.find(c => c.name === clip)).play();
-const box = new THREE.Box3().setFromObject(root); window.INFO = { info, h: box.max.y - box.min.y };
-cam.position.set(q.get('side') ? 3.6 : 1.4, 1.2, q.get('side') ? 0.3 : 3.4); cam.lookAt(0, 0.95, 0);
+const box = new THREE.Box3().setFromObject(root); window.INFO = { info, h: box.max.y - box.min.y, horse: window.HINFO };
+cam.position.set(q.get('side') ? 3.6 : 1.4, 1.2, q.get('side') ? 0.3 : 3.4); if (q.get('horse')) cam.position.set(1, 1.4, 6.5); cam.lookAt(q.get('horse') ? 0.8 : 0, 0.95, 0);
 mixer.update(+(q.get('t') || 0.4));
 R.render(S, cam); window.READY = true;
 </script></body></html>

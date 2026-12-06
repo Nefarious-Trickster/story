@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script></head><body>
+<script type="module">
+// tools/fbx2glb.html?f=Horse : loads assets/raw/<f>.fbx, exports GLB bytes to window.OUT (base64) and a summary to window.INFO
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+const f = new URLSearchParams(location.search).get('f');
+const obj = await new FBXLoader().loadAsync(`../assets/raw/${f}.fbx`);
+const info = { anims: obj.animations.map(a => [a.name, +a.duration.toFixed(2)]), meshes: [], bones: [] };
+obj.traverse(o => { if (o.isMesh) info.meshes.push([o.name, o.geometry.attributes.position.count, Array.isArray(o.material) ? o.material.map(m => m.name + ':' + m.color.getHexString()) : o.material.name + ':' + o.material.color.getHexString()]); if (o.isBone) info.bones.push(o.name); });
+const box = new THREE.Box3().setFromObject(obj); info.size = box.getSize(new THREE.Vector3()).toArray().map(v => +v.toFixed(2));
+const glb = await new GLTFExporter().parseAsync(obj, { binary: true, animations: obj.animations });
+let s = ''; const u8 = new Uint8Array(glb); for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+window.OUT = btoa(s); window.INFO = info;
+</script></body></html>

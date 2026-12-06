@@ -5,7 +5,7 @@ import sys, os, json, struct, io, gzip, base64
 from PIL import Image
 
 RAW, OUT = sys.argv[1], sys.argv[2]
-MAX = {'normal': 1024, 'orm': 512, 'rough': 512, 'base': 1024}
+MAX = {k: int(os.environ.get('PACKMAX', v)) for k, v in {'normal': 1024, 'orm': 512, 'rough': 512, 'base': 1024}.items()}
 
 def kind(n):
     n = n.lower()

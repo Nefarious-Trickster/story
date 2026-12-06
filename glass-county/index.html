@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass County</title>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;color:#eee;user-select:none}
+canvas{display:block}
+#fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;z-index:40}
+#bars::before,#bars::after{content:"";position:fixed;left:0;right:0;height:0;background:#000;transition:height .8s ease;z-index:20}
+#bars::before{top:0}#bars::after{bottom:0}#bars.on::before,#bars.on::after{height:10.5vh}
+#sub{position:fixed;left:50%;bottom:13vh;transform:translateX(-50%);width:min(860px,86vw);text-align:center;opacity:0;transition:opacity .18s;z-index:30;text-shadow:0 1px 3px #000,0 0 12px #000}
+#sub.on{opacity:1}#sub .who{font:600 13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e8b878;margin-bottom:7px}
+#sub .line{font-size:23px;line-height:1.35}#sub.amb{bottom:20vh}#sub.amb .line{font-size:20px}
+#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s;z-index:35;pointer-events:none}
+#card.on{opacity:1}#card .n{font:600 13px system-ui,sans-serif;letter-spacing:.5em;color:#c89a62}#card .t{font-size:56px;letter-spacing:.12em;margin:14px 0 10px}#card .s{font-style:italic;color:#bbb;font-size:18px}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;z-index:10}#hud.on{opacity:1}
+#hpwrap{position:absolute;left:28px;bottom:30px;width:220px;height:6px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15)}
+#hp{height:100%;width:100%;background:#d8cfc0;transition:width .2s}#hpwrap.low #hp{background:#c0402a}
+#dlwrap{position:absolute;left:28px;bottom:44px;width:160px;height:4px;background:rgba(0,0,0,.45)}#dlbar{height:100%;background:#4ad0e0;width:100%}
+#ammo{position:absolute;right:30px;bottom:26px;font:600 22px system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 1px 3px #000}
+#xhair{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 3px #000}#xhair.on{opacity:.85}
+#obj{position:absolute;left:28px;top:26px;font:15px system-ui,sans-serif;color:#e8dcc8;opacity:0;transition:opacity .6s;text-shadow:0 1px 3px #000;max-width:40vw}#obj.on{opacity:1}#obj::before{content:"◆ ";color:#c89a62}
+#prompt{position:fixed;left:50%;bottom:30vh;transform:translateX(-50%);font:15px system-ui,sans-serif;background:rgba(0,0,0,.55);padding:7px 14px;border-radius:3px;opacity:0;transition:opacity .2s;z-index:12}
+#prompt.on{opacity:1}#prompt b{display:inline-block;border:1px solid #bbb;border-radius:3px;padding:0 6px;margin-right:6px;font-size:13px}
+#hint{position:fixed;right:28px;top:26px;max-width:320px;font:14px/1.45 system-ui,sans-serif;background:rgba(0,0,0,.6);padding:12px 15px;border-left:3px solid #c89a62;opacity:0;transition:opacity .4s;z-index:12}#hint.on{opacity:1}
+#hint b{display:inline-block;border:1px solid #bbb;border-radius:3px;padding:0 5px;font-size:12px;margin:0 2px}
+#toast{position:fixed;left:50%;top:16vh;transform:translateX(-50%);font:15px system-ui,sans-serif;color:#e8dcc8;opacity:0;transition:opacity .4s;text-shadow:0 1px 3px #000;z-index:12}#toast.on{opacity:1}
+#choices{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:31;min-width:min(520px,80vw)}
+#choices.on{opacity:1;pointer-events:auto}#choices .q{font-style:italic;color:#ccc;text-align:center;margin-bottom:4px}
+#choices button{font:17px Georgia,serif;color:#eee;background:rgba(10,8,6,.78);border:1px solid rgba(200,154,98,.4);padding:10px 16px;text-align:left;cursor:pointer}
+#choices button:hover{background:rgba(60,40,20,.85)}#choices .k{display:inline-block;width:22px;color:#c89a62;font:600 13px system-ui}
+#choices .timer{height:3px;background:rgba(255,255,255,.12)}#choices .timer div{height:100%;background:#c89a62;width:100%}
+#menu{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(30,20,12,.55),rgba(0,0,0,.92));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .8s}
+#menu.off{opacity:0;pointer-events:none}#menu h1{font-size:72px;letter-spacing:.2em;margin:0;font-weight:400}#menu .tag{font-style:italic;color:#aaa;margin:10px 0 40px;max-width:560px;text-align:center;line-height:1.5}
+#menu button{font:18px Georgia,serif;color:#eee;background:none;border:1px solid rgba(200,154,98,.5);padding:11px 34px;margin:6px;cursor:pointer;min-width:240px}#menu button:hover{background:rgba(200,154,98,.15)}
+#load{width:300px;height:2px;background:rgba(255,255,255,.12);margin-top:30px}#loadbar{height:100%;width:0;background:#c89a62;transition:width .2s}
+#loadtxt{font:12px system-ui;color:#888;margin-top:8px;letter-spacing:.1em}
+#pause{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:45}#pause.on{display:flex}
+#pause h2{font-weight:400;letter-spacing:.3em;margin:0 0 6px}#pause .honor{font:14px system-ui;color:#aaa;margin-bottom:24px}
+#pause .keys{font:13px/1.9 system-ui;color:#bbb;columns:2;column-gap:40px;margin:18px 0}#pause .keys b{display:inline-block;min-width:54px;color:#e8dcc8}
+#pause button{font:16px Georgia,serif;color:#eee;background:none;border:1px solid rgba(200,154,98,.5);padding:9px 28px;margin:5px;cursor:pointer;min-width:220px}
+#err{position:fixed;left:8px;bottom:8px;font:11px monospace;color:#f88;max-width:60vw;white-space:pre-wrap;z-index:99}
+#dead{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(40,0,0,.45);z-index:44}#dead.on{display:flex}#dead .t{font-size:40px;letter-spacing:.2em;margin-bottom:20px}
+#dead button{font:16px Georgia,serif;color:#eee;background:rgba(0,0,0,.5);border:1px solid rgba(200,154,98,.5);padding:9px 28px;cursor:pointer}
+</style></head><body>
+<div id="fade"></div><div id="bars"></div>
+<div id="hud"><div id="obj"></div><div id="dlwrap"><div id="dlbar"></div></div><div id="hpwrap"><div id="hp"></div></div><div id="ammo"></div><div id="xhair"></div></div>
+<div id="prompt"></div><div id="hint"></div><div id="toast"></div>
+<div id="sub"><div class="who"></div><div class="line"></div></div>
+<div id="card"><div class="n"></div><div class="t"></div><div class="s"></div></div>
+<div id="choices"></div>
+<div id="dead"><div class="t">DEAD</div><button id="retry">Try again</button></div>
+<div id="pause"><h2>PAUSED</h2><div class="honor" id="honor"></div>
+<div class="keys"><div><b>WASD</b> move</div><div><b>Mouse</b> look</div><div><b>Shift</b> run / gallop</div><div><b>C</b> crouch</div><div><b>F</b> interact, mount</div><div><b>H</b> whistle for Dime</div><div><b>RMB</b> aim</div><div><b>LMB</b> shoot</div><div><b>R</b> reload</div><div><b>X</b> holster / draw</div><div><b>V</b> punch</div><div><b>Q</b> take cover</div><div><b>E</b> (hold) Deadline</div><div><b>Click</b> skip a line</div></div>
+<button id="resume">Resume</button><button id="restartch">Restart chapter</button></div>
+<div id="menu"><h1>GLASS COUNTY</h1><div class="tag">Every new moon, the lift comes down with supplies and three strangers who don't remember their names.</div>
+<button id="play" disabled>Loading…</button><button id="cont" style="display:none">Continue</button><div id="load"><div id="loadbar"></div></div><div id="loadtxt">LOADING</div></div>
+<div id="err"></div>
+<script type="module" src="./js/main.js"></script>
+</body></html>
