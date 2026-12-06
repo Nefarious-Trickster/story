@@ -788,7 +788,7 @@ async function gilFight() {
   for (let i = 0; i < 3; i++) { const e = new Gunman(LOOK.enforcer(40 + i), from.x + i * 2.4, from.z - i * 3, { hp: 75, acc: 0.28, dmg: 14, gun: i === 0 ? 'AssaultRifle_1' : 'Pistol_1', yaw: -Math.PI / 2 }); e.frozen = true; foes.push(e); }
   CAST.enf = foes[0].a;
   C.shot({ from: V3(g.x + 30, height(g.x + 30, g.z + 14) + 2.4, g.z + 14), look: () => foes[0].a.headPos(), dur: 5, fov: 34 });
-  foes.forEach((e, i) => walkTo(e.a, g.x + 20 + i * 2, g.z + 10 - i * 2.4, { speed: 1.3, anim: 'Pistol_Idle_Loop' }));
+  foes.forEach((e, i) => walkTo(e.a, g.x + 20 + i * 2, g.z + 10 - i * 2.4, { speed: 1.3, upper: 'Pistol_Idle_Loop' }));
   await E.wait(3);
   await scene([
     ['enf', 'Hey. Hey! That\'s Company property. Step away from there.', { who: 'Enforcer', shot: 'keep' }],
