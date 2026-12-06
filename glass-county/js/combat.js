@@ -204,7 +204,7 @@ export class Shepherd {
   damage(n, dir, part) { fx.spark(this.head()); AU.ric(this.pos.distanceTo(E.camera.position)); this.angry = 2; }
   update(dt) {
     // don't let the follow camera end up looking out from between its legs
-    { const c = E.camera.position; this.body.visible = !(E.camMode === 'follow' && Math.hypot(c.x - this.pos.x, c.z - this.pos.z) < 2.8 && c.y < this.pos.y + 6); }
+    { const c = E.camera.position; this.body.visible = !(E.camMode === 'follow' && Math.hypot(c.x - this.pos.x, c.z - this.pos.z) < 4.2 && c.y < this.pos.y + 7); }
     // locomotion toward target
     if (this.target) {
       const tp = this.target.isVector3 ? this.target : this.target.pos;

@@ -758,10 +758,12 @@ const SECTIONS = {
     const L = lead(pr, [[-1024, -60], [-1050, -60], [-1050, -86]], { speed: 1.6 });
     window.__via = [[-1036, -60], [-1050, -60]]; window.__goal = V3(-1050, 0, -84);
     C.obj('Go in');
-    let said = false;
-    const chat = E.add(() => { if (!said && P.a.pos.x < -1034) { said = true; chatter([['teo', 'I\'ve been here.'], ['mercy', 'Here here?'], ['teo', 'No. Somewhere like it. It smells the same.'], ['mercy', 'Smells like what?'], ['teo', 'Like a hospital.']]); } });
+    let said = false, talking = null;
+    const chat = E.add(() => { if (!said && P.a.pos.x < -1034) { said = true; talking = chatter([['teo', 'I\'ve been here.'], ['mercy', 'Here here?'], ['teo', 'No. Somewhere like it. It smells the same.'], ['mercy', 'Smells like what?'], ['teo', 'Like a hospital.']]); } });
     await E.until(() => P.a.pos.x < -1044 && P.a.pos.z < -72);
-    E.remove(chat); L.stop(); unfollowAll(); window.__via = null; window.__goal = null; C.obj(null);
+    E.remove(chat); window.__via = null; window.__goal = null; C.obj(null);
+    if (talking) await talking; // let Teo finish before the cut
+    L.stop(); unfollowAll();
     // the bay
     await cutIn();
     const y0 = BUILD.y0;
@@ -790,6 +792,7 @@ const SECTIONS = {
     pr.setPos(-1046, -60); mercy.setPos(-1048, -59); cal.setPos(-1047, -58); teo.setPos(-1044, -59.5);
     cal.play('Zombie_Walk_Fwd_Loop');
     baySh.forEach(s => { s.pos.set(s.pos.x, s.pos.y, Math.min(s.pos.z, -96)); s.target = null; s.chase = false; s.speed = 0; });
+    C.shot({ from: V3(-1051.5, y0 + 1.6, -71), look: () => pr.headPos(), dur: 2, fov: 50 });
     await C.fade(0, 0.3);
     await scene([['pruitt', 'Go! Out, go!', { who: 'Pruitt', shot: 'keep' }]]);
     await cutOut();
