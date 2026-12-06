@@ -329,7 +329,7 @@ async function bridge() {
   await E.wait(2);
   // ---------- Gorm ----------
   cine(true);
-  placePlayer(0, -24, Math.PI); iso.a.pos.set(0.8, 0, -27); iso.state = 'script'; iso.a.lookAtNow(V3(0, 0, 20));
+  placePlayer(0, -24, Math.PI); iso.a.pos.set(1.7, 0, -25); iso.state = 'script'; iso.a.lookAtNow(V3(0, 0, 20));
   P.a.lookAtNow(V3(0, 0, 20));
   const gorm = npc('Barbarian', 0, 15, { yaw: Math.PI, show: ['2H_Axe', 'Barbarian_Hat'], scale: 1.18 });
   const men = [];
