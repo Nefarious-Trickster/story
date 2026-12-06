@@ -342,9 +342,9 @@ export const TYPES = {
   rogue: { model: 'Skeleton_Rogue', hp: 50, speed: 4.6, rad: 0.5, atk: [ATK.dual, ATK.dualStab, ATK.dual], wpn: ['Skeleton_Blade'], wpnL: 'Skeleton_Blade', bone: true, cd: [0.9, 1.8], hop: true },
   mage: { model: 'Skeleton_Mage', hp: 45, speed: 2.6, rad: 0.5, atk: [ATK.cast], wpn: ['Skeleton_Staff'], bone: true, ranged: true, cd: [2.2, 3.4], projColor: 0x9a6aff },
   bellwright: { model: 'Knight', hp: 85, speed: 3.6, rad: 0.55, atk: [ATK.chop, ATK.hslice, ATK.stab, ATK.slice], show: ['1H_Sword', 'Rectangle_Shield', 'Knight_Helmet'], tint: 0x9a4a3e, guard: 0.3, cd: [1.1, 2.2], walk: 'Walking_B', human: true },
-  sergeant: { model: 'Skeleton_Warrior', hp: 520, speed: 3.0, rad: 1.0, scale: 1.75, atk: [ATK.h2chop, ATK.h2slice, ATK.h2spin, ATK.slam], wpn: ['Skeleton_Axe'], wscale: 1.2, bone: true, boss: true, cd: [0.9, 1.8], armor: true, name: 'THE HOLLOW SERGEANT' },
-  gorm: { model: 'Barbarian', hp: 780, speed: 4.4, rad: 0.7, scale: 1.18, atk: [ATK.h2slice, ATK.h2chop, ATK.h2spin, ATK.h2stab, ATK.jump], show: ['2H_Axe', 'Barbarian_Hat'], boss: true, cd: [0.6, 1.4], armor: true, human: true, name: 'GORM, THE BELLWRIGHT' },
-  toll: { model: 'Skeleton_Mage', hp: 950, speed: 3.2, rad: 1.1, scale: 2.3, atk: [ATK.cast, ATK.cast, ATK.slam, ATK.h2slice], wpn: ['Skeleton_Staff'], bone: true, boss: true, cd: [1.0, 2.0], armor: true, ranged: true, projColor: 0xffb060, name: 'THE TOLLKEEPER' },
+  sergeant: { model: 'Skeleton_Warrior', hp: 440, speed: 3.0, rad: 1.0, scale: 1.75, atk: [ATK.h2chop, ATK.h2slice, ATK.h2spin, ATK.slam], wpn: ['Skeleton_Axe'], wscale: 1.2, bone: true, boss: true, cd: [0.9, 1.8], armor: true, name: 'THE HOLLOW SERGEANT' },
+  gorm: { model: 'Barbarian', hp: 600, speed: 4.4, rad: 0.7, scale: 1.18, atk: [ATK.h2slice, ATK.h2chop, ATK.h2spin, ATK.h2stab, ATK.jump], show: ['2H_Axe', 'Barbarian_Hat'], boss: true, cd: [0.8, 1.6], armor: true, human: true, name: 'GORM, THE BELLWRIGHT' },
+  toll: { model: 'Skeleton_Mage', hp: 760, speed: 3.2, rad: 1.1, scale: 2.3, atk: [ATK.cast, ATK.cast, ATK.slam, ATK.h2slice], wpn: ['Skeleton_Staff'], bone: true, boss: true, cd: [1.0, 2.0], armor: true, ranged: true, projColor: 0xffb060, name: 'THE TOLLKEEPER' },
 };
 
 export class Enemy {
