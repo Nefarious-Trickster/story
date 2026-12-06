@@ -18,6 +18,7 @@ function layerClip(name, layer) {
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 export const ACTORS = new Set();
 
+const GRIP = {"Male": {"Revolver_1": {"p": [0.0483, 0.1836, -0.057], "q": [0.1915, 0.8846, 0.4004, 0.1429], "s": 0.3117}, "Revolver_3": {"p": [0.0552, 0.1935, -0.074], "q": [0.1915, 0.8846, 0.4004, 0.1429], "s": 0.3324}, "Pistol_1": {"p": [0.037, 0.1654, -0.0398], "q": [0.1915, 0.8846, 0.4004, 0.1429], "s": 0.2286}, "Shotgun_SawedOff": {"p": [0.1142, 0.293, -0.1455], "q": [0.1915, 0.8846, 0.4004, 0.1429], "s": 0.6441}, "AssaultRifle_1": {"p": [0.1142, 0.293, -0.1455], "q": [0.1915, 0.8846, 0.4004, 0.1429], "s": 0.6441}, "SniperRifle_1": {"p": [0.164, 0.3766, -0.2078], "q": [0.1915, 0.8846, 0.4004, 0.1429], "s": 1.1636}}, "Female": {"Revolver_1": {"p": [0.0473, 0.1846, -0.0495], "q": [0.1793, 0.8719, 0.4293, 0.1526], "s": 0.3051}, "Revolver_3": {"p": [0.0547, 0.1953, -0.0653], "q": [0.1793, 0.8719, 0.4293, 0.1526], "s": 0.3255}, "Pistol_1": {"p": [0.036, 0.1658, -0.0341], "q": [0.1793, 0.8719, 0.4293, 0.1526], "s": 0.2238}, "Shotgun_SawedOff": {"p": [0.1134, 0.2973, -0.1275], "q": [0.1793, 0.8719, 0.4293, 0.1526], "s": 0.6306}, "AssaultRifle_1": {"p": [0.1134, 0.2973, -0.1275], "q": [0.1793, 0.8719, 0.4293, 0.1526], "s": 0.6306}, "SniperRifle_1": {"p": [0.1631, 0.3832, -0.1819], "q": [0.1793, 0.8719, 0.4293, 0.1526], "s": 1.1391}}};
 export class Actor {
   constructor(spec) {
     const p = person(spec);
@@ -77,12 +78,12 @@ export class Actor {
   hold(name, o = {}) {
     if (this.held) this.held.parent.remove(this.held);
     if (!name) { this.held = null; return; }
-    const g = gun(name, o.scale ?? 0.28);
-    // hand_r bone in UAL rig: x along fingers. Point the barrel along the fingers, grip in palm.
-    g.rotation.set(...(o.rot || [0, Math.PI / 2, Math.PI / 2])); g.position.set(...(o.pos || [0.08, 0.03, -0.02]));
+    // grip measured on each rig in the aiming pose: palm round the grip, barrel straight ahead, real length in metres
+    const k = GRIP[this.spec.sex === 'Female' ? 'Female' : 'Male'][name] || GRIP.Male.Revolver_1;
+    const g = gun(name, 1); g.position.fromArray(k.p); g.quaternion.fromArray(k.q); g.scale.setScalar(k.s);
     this.bones[o.bone || 'hand_r'].add(g); this.held = g; return g;
   }
-  muzzle(out = new THREE.Vector3()) { if (!this.held) return this.bonePos('hand_r', out); this.held.updateMatrixWorld(true); return out.set(0, 0, 0.5).applyMatrix4(this.held.children[0].matrixWorld); }
+  muzzle(out = new THREE.Vector3()) { if (!this.held) return this.bonePos('hand_r', out); this.held.updateMatrixWorld(true); return out.set(0, 0.04, 0.52).applyMatrix4(this.held.matrixWorld); }
   lookAt(p, w = 1) { this.lookTarget = p; this.lookW = w; }
   update(dt) {
     for (const [b, q] of this.rest) b.quaternion.copy(q);
@@ -108,7 +109,8 @@ export class Actor {
     // head look
     if (this.lookTarget && this.lookW > 0.01 && B.Head) {
       const h = B.Head, hp = h.getWorldPosition(_v.clone());
-      const t = this.lookTarget.isVector3 ? this.lookTarget : this.lookTarget.headPos ? this.lookTarget.headPos() : this.lookTarget;
+      const L = this.lookTarget; const t = L.isVector3 ? L : L.headPos ? L.headPos() : L.head ? L.head() : L.pos ? L.pos.clone().setY(L.pos.y + 1.5) : null;
+      if (!t) { this.lookTarget = null; return; }
       const d = t.clone().sub(hp); const yaw = angDiff(this.yaw, Math.atan2(d.x, d.z)); const pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
       const y = clamp(yaw, -1.1, 1.1) * this.lookW, p = clamp(pitch, -0.6, 0.5) * this.lookW;
       this._smoothLook = this._smoothLook || { y: 0, p: 0 };
