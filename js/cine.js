@@ -115,7 +115,7 @@ export const C = {
     const eye = a.pos.clone().add(V3(0, (o.h ?? 1.72) * sc, 0));
     const sd = o.side ?? 0.6, sd0 = Math.abs(sd) < 0.3 ? 0.6 : sd;
     let pos = null;
-    for (const [s2, dm] of [[sd, 1], [sd0 * 1.8, 1], [-sd0 * 1.8, 1], [sd0 * 1.4, 0.7], [-sd0 * 1.4, 0.7], [sd0 * 3, 0.85]]) {
+    for (const [s2, dm] of [[sd, 1], [sd0 * 1.8, 1], [-sd0 * 1.8, 1], [sd0 * 1.4, 0.7], [-sd0 * 1.4, 0.7], [sd0 * 3, 0.85], [-sd0 * 3, 0.85], [sd * 0.6, 0.5], [sd0, 0.4]]) {
       const c = eye.clone().addScaledVector(f, (o.dist ?? 3.2) * sc * dm).addScaledVector(right, s2 * sc).add(V3(0, (o.up ?? 0.12) * sc, 0));
       if (!pos) pos = c; if (!this.blocked(c, eye, [a])) { pos = c; break; }
     }
@@ -125,14 +125,16 @@ export const C = {
   stop() { shotFn = null; },
   // is the line from camera to target blocked by another character?
   actors: null,
+  geom: null,
   blocked(from, to, skip) {
+    if (this.geom && this.geom(from, to)) return true;
     const list = this.actors ? this.actors() : [];
     for (const ac of list) {
       if (!ac || skip.includes(ac) || !ac.root || !ac.root.visible) continue;
       const sc = ac.root.scale.y || 1, p = ac.pos;
       for (let i = 0; i <= 12; i++) {
-        const t = i / 12 * 0.92; const x = from.x + (to.x - from.x) * t, y = from.y + (to.y - from.y) * t, z = from.z + (to.z - from.z) * t;
-        if (Math.hypot(x - p.x, z - p.z) < 0.62 * sc && y > p.y - 0.1 && y < p.y + 2.5 * sc) return true;
+        const t = i / 12 * 0.9; const x = from.x + (to.x - from.x) * t, y = from.y + (to.y - from.y) * t, z = from.z + (to.z - from.z) * t;
+        if (Math.hypot(x - p.x, z - p.z) < 0.8 * sc && y > p.y - 0.1 && y < p.y + 2.6 * sc) return true;
       }
     }
     return false;

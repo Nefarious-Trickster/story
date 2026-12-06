@@ -81,6 +81,13 @@ export function snapCam() {
   camT.copy(p.a.pos).add(V3(0, 1.9, 0)); camRig(1 / 60, true);
 }
 const camRay = new THREE.Raycaster();
+// cinematic cameras: is there a wall or big prop between the subject and this camera spot?
+C.geom = (from, to) => {
+  if (!G.world || !G.world.camBlockers.length) return false;
+  const d = from.clone().sub(to), len = d.length(); if (len < 0.01) return false;
+  camRay.set(to, d.divideScalar(len)); camRay.far = len + 0.4;
+  return camRay.intersectObjects(G.world.camBlockers, true).length > 0;
+};
 function camRig(dt, snap) {
   const p = G.player; const inp = E.input;
   if (G.control || G.camFree) {

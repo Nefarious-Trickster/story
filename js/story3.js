@@ -144,7 +144,7 @@ function towerWorld() {
   const wood = new THREE.MeshStandardMaterial({ color: 0x2a1e16, roughness: 1 });
   for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 14, 0.8), wood); p.position.set(s * 5.5, 7, -7); p.castShadow = true; w.addObj(p); w.collider(s * 5.5, -7, 0.7); }
   const beam = new THREE.Mesh(new THREE.BoxGeometry(12.5, 0.9, 0.9), wood); beam.position.set(0, 14, -7); w.addObj(beam);
-  const bell = makeBell(2.4, 0x9a7a40); bell.position.set(0, 5.6, -7); w.addObj(bell);
+  const bell = makeBell(2.4, 0x9a7a40); bell.position.set(0, 5.6, -7); w.addObj(bell); w.camBlockers.push(bell);
   w.light(0, 3, 0, 0xffc070, 10, 22, 0.15);
   // the held moment
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(2.3, 32, 24), new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));

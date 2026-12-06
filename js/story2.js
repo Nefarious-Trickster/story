@@ -474,9 +474,9 @@ function abbeyWorld() {
   for (let z = -8; z >= -40; z -= 16) w.shaft(-7, 12, z, { len: 16, r: 3.2, color: 0xffb070, a: 0.1, tilt: [0, 0, -0.5] });
   for (let z = -4; z >= -44; z -= 10) w.light(0, 3, z, 0xffa060, 6, 14, 0.25);
   // the great bell, fallen
-  const bell = makeBell(1.6); bell.position.set(0, 0.2, -42.5); bell.rotation.set(0.35, 0.4, 0.2); w.addObj(bell); w.collider(0, -42.5, 3.2);
+  const bell = makeBell(1.6); bell.position.set(0, 0.2, -42.5); bell.rotation.set(0.35, 0.4, 0.2); w.addObj(bell); w.camBlockers.push(bell); w.collider(0, -42.5, 3.2);
   w.add('shrine_candles', -4, -45, { noSnap: true }); w.add('shrine_candles', 4, -45, { noSnap: true });
-  w.light(0, 2, -40, 0xffc080, 10, 12, 0.2);
+  w.light(0, 4.5, -41.5, 0xffc080, 10, 15, 0.2);
   return w;
 }
 export async function CH3() {

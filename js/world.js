@@ -183,8 +183,8 @@ export class World {
     const geo = new THREE.CylinderGeometry(o.r0 ?? 0.4, r, len, 24, 1, true); geo.translate(0, -len / 2, 0);
     const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       uniforms: { c: { value: new THREE.Color(o.color ?? 0xffc080) }, a: { value: o.a ?? 0.12 } },
-      vertexShader: `varying float vY;varying vec3 vN;varying vec3 vV;void main(){vY=uv.y;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-      fragmentShader: `uniform vec3 c;uniform float a;varying float vY;varying vec3 vN;varying vec3 vV;void main(){float f=pow(abs(dot(vN,vV)),1.5);gl_FragColor=vec4(c,a*f*vY*vY);}` });
+      vertexShader: `varying float vY,vD;varying vec3 vN;varying vec3 vV;void main(){vY=uv.y;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
+      fragmentShader: `uniform vec3 c;uniform float a;varying float vY,vD;varying vec3 vN;varying vec3 vV;void main(){float f=pow(abs(dot(vN,vV)),1.5);gl_FragColor=vec4(c,a*f*vY*vY*smoothstep(1.5,6.,vD));}` });
     const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
     if (o.tilt) m.rotation.set(o.tilt[0], o.tilt[1] || 0, o.tilt[2] || 0);
     this.addObj(m); return m;
