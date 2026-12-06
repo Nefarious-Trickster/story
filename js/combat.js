@@ -87,7 +87,7 @@ function camRig(dt, snap) {
     if (inp.keys.ArrowLeft) G.camYaw += 2.2 * E.rdt; if (inp.keys.ArrowRight) G.camYaw -= 2.2 * E.rdt;
     if (inp.keys.ArrowUp) G.camPitch = clamp(G.camPitch - 1.2 * E.rdt, -0.25, 0.95); if (inp.keys.ArrowDown) G.camPitch = clamp(G.camPitch + 1.2 * E.rdt, -0.25, 0.95);
   }
-  const fight = G.enemies.some(e => e.alive && e.dist(p.a) < 14);
+  const fight = G.enemies.some(e => e.alive && e.a.dist(p.a) < 14);
   const want = (G.boss ? 6.8 : fight ? 6.0 : G.camDist) + (E.stillOn ? -0.8 : 0);
   G._cd = lerp(G._cd ?? want, want, Math.min(1, E.rdt * 2));
   const tgt = p.a.pos.clone().add(V3(0, 1.9, 0));
