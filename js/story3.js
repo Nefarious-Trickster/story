@@ -194,7 +194,7 @@ export async function FINALE() {
   C.shot({ from: V3(-3, 1, 6), to: V3(-2, 0.8, 5), look: V3(0, 5, -9), dur: 5, fov: 40 });
   P.a.lookAtNow(V3(0, 0, -9)); P.a.play('Idle_Combat');
   await E.wait(3);
-  C.close(tk.a, { fov: 34, h: 2.3, dist: 3.2, dolly: 0.3 });
+  C.shot({ from: V3(2.4, 0.9, -1.6), to: V3(2.0, 0.8, -2.3), look: V3(0, 4.4, -9), dur: 7, fov: 40, ease: t => t, hold: true, hand: 1 });
   await say('THE TOLLKEEPER', 'KNIGHT OF THE BELL.', { dur: 2.6 });
   await say('THE TOLLKEEPER', 'YOU HOLD WHAT IS OWED. EVERY SOUL IN ASHVALE WAITS AT MY DOOR, AND THE DOOR WILL NOT OPEN.', { dur: 5 });
   await say('THE TOLLKEEPER', 'GIVE ME THE HOUR.', { dur: 2.6 });
@@ -248,9 +248,10 @@ export async function FINALE() {
   for (const e of G.enemies) if (e !== boss) e.dispose();
   // ---------- the choice ----------
   cine(true); AU.setMood('none');
+  boss.hover = 0; boss.a.pos.set(6, G.world.h(6, -3), -3); G.player.setPos(2.2, 0.6);
   boss.a.play('Sit_Floor_Down', { loop: false, force: true });
   boss.a.lookAtNow(P.pos); P.a.lookAtNow(boss.a.pos);
-  C.close(boss.a, { fov: 34, h: 1.6, dist: 4, dolly: 0.3 });
+  C.shot({ from: V3(2.5, 1.0, 1.9), to: V3(2.9, 0.9, 1.2), look: V3(6, 3.0, -3), dur: 6, fov: 40, ease: t => t, hold: true });
   await E.wait(1.5);
   await say('THE TOLLKEEPER', 'THEN IT IS NOT MINE TO TAKE.', { dur: 3 });
   await say('THE TOLLKEEPER', 'IT IS YOURS TO GIVE. CHOOSE, KNIGHT.', { dur: 3.4 });
@@ -370,7 +371,7 @@ async function endingFather(T) {
   for (const m of T.el.mats) m.emissive.setRGB(0, 0, 0);
   placePlayer(-0.3, -2.5, 0.3); P.a.play('Sit_Floor_Idle'); P.state = 'script';
   await ringBell(T, 1);
-  C.shot({ from: V3(1.8, 1.2, -0.2), to: V3(1.5, 1.1, -0.6), look: V3(0.3, 0.6, -2.1), dur: 10, fov: 30, ease: t => t });
+  C.shot({ from: V3(1.8, 1.2, -0.2), to: V3(1.5, 1.1, -0.6), lf: V3(0.3, 0.6, -2.1), lt: V3(0.5, 1.05, -1.9), dur: 10, fov: 30, ease: t => t });
   T.el.play('Lie_StandUp', { loop: false, force: true, speed: 0.6 });
   await E.wait(2.5);
   await say('ELIN', 'Papa? I\'m... I\'m not tired anymore.', { dur: 3 });
