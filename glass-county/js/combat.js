@@ -1,6 +1,7 @@
 import { THREE, E, V3, clamp, angDiff, rand } from './engine.js';
 import { Actor } from './actor.js';
 import { AU } from './audio.js';
+import { Mover } from './nav.js';
 
 export const G = { player: null, cover: [], enemies: new Set(), noise: null, dmgMul: 1, allies: new Set() };
 export const TARGETS = new Set(); // anything shootable: {alive, pos, head(), damage(), radius, height}
@@ -115,7 +116,7 @@ export class Gunman {
     if (goal) {
       const gd = Math.hypot(goal.x - this.pos.x, goal.z - this.pos.z);
       const stop = this.rusher ? 1.2 : 0.4;
-      if (gd > stop) { moving = true; const spd = this.rusher ? 4.2 : 3.4; this.a.face(goal, 8, dt); const f = this.a.forward(); this.pos.x += f.x * spd * dt; this.pos.z += f.z * spd * dt; E.world.collide(this.pos, 0.34); this.pos.y = E.world.height(this.pos.x, this.pos.z); this.speed = spd; }
+      if (gd > stop) { moving = true; const spd = this.rusher ? 4.2 : 3.4; (this.mv ||= new Mover(0.34)).step(this.a, goal, spd, dt); this.speed = spd; }
       else this.speed = 0;
     }
     if (moving) { this.a.playLower(this.speed > 3.6 ? 'Sprint_Loop' : 'Jog_Fwd_Loop', { speed: this.speed / 3 }); this.a.playUpper(sees && !this.unarmed ? 'Pistol_Aim_Neutral' : 'Jog_Fwd_Loop'); }

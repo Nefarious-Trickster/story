@@ -6,6 +6,8 @@ import { C } from './cine.js';
 import { AU } from './audio.js';
 import { G, fx, TARGETS, pan } from './combat.js';
 import { SKY } from './world.js';
+import { Mover } from './nav.js';
+export { Mover };
 export { THREE, E, V3, C, AU, G, SKY, rand, clamp };
 
 export const CAST = {}; window.__CAST = CAST; // name -> Actor
@@ -17,17 +19,16 @@ export function walkTo(a, x, z, o = {}) {
   const spd = o.speed ?? (o.run ? 4.6 : 1.35);
   const anim = o.anim ?? (spd > 3.5 ? 'Sprint_Loop' : spd > 2 ? 'Jog_Fwd_Loop' : 'Walk_Loop');
   const ts = o.anim ? 1 : spd > 3.5 ? spd / 3.6 : spd > 2 ? spd / 2.7 : spd / 1.05;
-  a.walking = true;
+  a.walking = true; const mv = new Mover(0.3), goal = V3(x, 0, z); let arrived = false;
   return new Promise(res => {
     const f = E.add(dt => {
       const d = Math.hypot(x - a.pos.x, z - a.pos.z);
-      if (d < 0.25 || !a.walking) {
+      if (d < 0.25 || arrived || !a.walking) {
         E.remove(f); a.walking = false; a.play(o.idle || 'Idle_Loop', { fade: 0.35 });
         if (o.face !== undefined) turnTo(a, o.face); res(); return;
       }
-      a.face(V3(x, 0, z), 7, dt); a.playLower(anim, { speed: ts }); if (!a.busy) a.playUpper(o.upper || anim, { speed: ts });
-      const f2 = a.forward(); const step = Math.min(d, spd * dt);
-      a.pos.x += f2.x * step; a.pos.z += f2.z * step; E.world.collide(a.pos, 0.3); a.pos.y = E.world.height(a.pos.x, a.pos.z);
+      a.playLower(anim, { speed: ts }); if (!a.busy) a.playUpper(o.upper || anim, { speed: ts });
+      if (mv.step(a, goal, spd, dt, 7) < 0.25) arrived = true;
     });
   });
 }
@@ -101,7 +102,7 @@ export async function cutOut() { C.stop(); C.letterbox(false); C.hud(true); E.ca
 export class Ally {
   constructor(a, o = {}) {
     this.a = a; this.acc = o.acc ?? 0.5; this.dmg = o.dmg ?? 40; this.cool = 1; this.cover = null; this.gun = o.gun;
-    this.on = true; this._u = E.add(dt => this.update(dt));
+    this.on = true; this.mv = new Mover(0.3); this._u = E.add(dt => this.update(dt));
   }
   update(dt) {
     if (!this.on || E.camMode !== 'follow') return;
@@ -115,7 +116,7 @@ export class Ally {
     const goal = this.cover ? V3(this.cover.x, 0, this.cover.z) : P.a.pos;
     const d = Math.hypot(goal.x - a.pos.x, goal.z - a.pos.z);
     if (d > (this.cover ? 0.5 : 4)) {
-      a.face(goal, 8, dt); const f = a.forward(); a.pos.x += f.x * 3.6 * dt; a.pos.z += f.z * 3.6 * dt; E.world.collide(a.pos, 0.3); a.pos.y = E.world.height(a.pos.x, a.pos.z);
+      this.mv.step(a, goal, 3.6, dt);
       a.playLower('Jog_Fwd_Loop', { speed: 1.3 }); a.playUpper(best ? 'Pistol_Aim_Neutral' : 'Jog_Fwd_Loop');
     } else {
       if (best) a.face(best.pos, 6, dt);

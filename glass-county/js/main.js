@@ -4,6 +4,7 @@ import { buildWorld, SPOTS } from './places.js';
 import { SKY, MAP } from './world.js';
 import { Player } from './player.js';
 import { Horse } from './horse.js';
+import { Mover } from './nav.js';
 import { AU } from './audio.js';
 import { C } from './cine.js';
 import { G } from './combat.js';
@@ -23,12 +24,14 @@ start();
   const dime = new Horse({ name: 'Dime', coat: 'dime', machineLeg: true, blanket: 0x2a4a5a }); window.DIME = dime;
   P.horse = dime;
   dime.onStep = (h, v) => AU.hoof(v > 6 ? 1.3 : 0.8, h.pos.distanceTo(E.camera.position));
-  // Dime comes when called
+  // Dime comes when called (routes round buildings and walls)
+  const dimeNav = new Mover(0.9);
   E.add(dt => {
     if (dime.rider || !dime.called) return;
     const t = dime.called.pos, d = dime.dist(t);
-    if (d < 3.5) { dime.called = null; dime.drive(dt, 0, 0); AU.snort(); return; }
-    const want = Math.atan2(t.x - dime.pos.x, t.z - dime.pos.z);
+    if (d < 3.5) { dime.called = null; dimeNav.reset(); dime.drive(dt, 0, 0); AU.snort(); return; }
+    const s = dimeNav.target(dime.pos, t, dt); dimeNav.unstick(dime.pos, d > 25 ? 8 : 4, dt, t);
+    const want = Math.atan2(s.x - dime.pos.x, s.z - dime.pos.z);
     const turn = Math.max(-1.5, Math.min(1.5, ((want - dime.yaw + Math.PI * 3) % (Math.PI * 2) - Math.PI) * 2));
     dime.turnRate = turn; dime.drive(dt, d > 25 ? 8 : 4, turn);
   });

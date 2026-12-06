@@ -1,5 +1,5 @@
 // CHAPTER IV: THE ROWS
-import { THREE, E, V3, C, AU, G, SKY, rand, clamp, CAST, npc, horse, walkTo, turnTo, rideAlong, rideRoute, scene, chatter, cutIn, cutOut, Ally, waitNear, marker } from './sx.js';
+import { THREE, E, V3, C, AU, G, SKY, rand, clamp, CAST, npc, horse, walkTo, turnTo, rideAlong, rideRoute, Mover, scene, chatter, cutIn, cutOut, Ally, waitNear, marker } from './sx.js';
 import { MAP, height, addBox, BOXES, triMat, rng } from './world.js';
 import { SPOTS, CAMP2, fire } from './places.js';
 import { A } from './assets.js';
@@ -209,7 +209,7 @@ function trailReset(behind = 10) {
 }
 const FOL = new Map();
 function follow(a, back) {
-  unfollow(a); a.walking = false;
+  unfollow(a); a.walking = false; const mv = new Mover(0.3);
   let k = TR.base, bd = 1e9; TR.pts.forEach((p, i) => { const d = a.dist(p); if (d < bd) { bd = d; k = TR.base + i; } });
   const f = E.add(dt => {
     if (E.camMode !== 'follow' || a.walking) return;
@@ -221,9 +221,8 @@ function follow(a, back) {
     const spd = left > back + 10 ? 5.0 : left > back + 3 ? 3.2 : P.crouch ? 1.4 : 1.5;
     const anim = P.crouch && spd < 4 ? 'Crouch_Fwd_Loop' : spd > 4 ? 'Sprint_Loop' : spd > 2 ? 'Jog_Fwd_Loop' : 'Walk_Loop';
     const ts = anim === 'Sprint_Loop' ? spd / 3.6 : anim === 'Jog_Fwd_Loop' ? spd / 2.7 : anim === 'Walk_Loop' ? spd / 1.05 : 1;
-    a.face(tgt, 8, dt); a.playLower(anim, { speed: ts }); a.playUpper(anim, { speed: ts });
-    const fw = a.forward(); const st = Math.min(d, (anim === 'Crouch_Fwd_Loop' ? Math.min(spd, 1.6) : spd) * dt);
-    a.pos.x += fw.x * st; a.pos.z += fw.z * st; E.world.collide(a.pos, 0.3); a.pos.y = E.world.height(a.pos.x, a.pos.z);
+    a.playLower(anim, { speed: ts }); a.playUpper(anim, { speed: ts });
+    mv.step(a, tgt, anim === 'Crouch_Fwd_Loop' ? Math.min(spd, 1.6) : spd, dt);
   });
   FOL.set(a, f);
 }
@@ -232,7 +231,7 @@ function unfollowAll() { for (const a of [...FOL.keys()]) unfollow(a); }
 function party(keys = ['mercy', 'teo', 'cal']) { keys.forEach((k, i) => follow(CAST[k], 2.6 + i * 2.2)); }
 // the leader walks waypoints, and waits if the player falls behind
 function lead(a, pts, o = {}) {
-  let i = 0; a.walking = false;
+  let i = 0; a.walking = false; const mv = new Mover(0.3);
   const ctl = { pause: false, waiting: false, done: false, set(p) { pts = p; i = 0; ctl.done = false; }, stop() { E.remove(f); } };
   const f = E.add(dt => {
     if (E.camMode !== 'follow' || ctl.pause || a.walking) return;
@@ -244,8 +243,8 @@ function lead(a, pts, o = {}) {
     ctl.waiting = false;
     const d = a.dist(tv); if (d < 0.8) { i++; return; }
     const s = o.speed ?? 3.0; const an = P.crouch && o.sneak ? 'Crouch_Fwd_Loop' : s > 2 ? 'Jog_Fwd_Loop' : 'Walk_Loop'; const ts = an === 'Jog_Fwd_Loop' ? s / 2.7 : an === 'Walk_Loop' ? s / 1.05 : 1;
-    a.face(tv, 7, dt); a.playLower(an, { speed: ts }); a.playUpper(an, { speed: ts });
-    const fw = a.forward(); const st = Math.min(d, (an === 'Crouch_Fwd_Loop' ? 1.5 : s) * dt); a.pos.x += fw.x * st; a.pos.z += fw.z * st; E.world.collide(a.pos, 0.3); a.pos.y = E.world.height(a.pos.x, a.pos.z);
+    a.playLower(an, { speed: ts }); a.playUpper(an, { speed: ts });
+    mv.step(a, tv, an === 'Crouch_Fwd_Loop' ? 1.5 : s, dt, 7);
   });
   return ctl;
 }
@@ -1139,7 +1138,7 @@ async function escape() {
   const run = [[-1050, -60], [-1036, -60], [-1020, -60], ...(route(V3(-1014, 0, -60), beyond) || [[beyond.x, beyond.z]]).map(q => q.slice())]; // out through the door first: the maze router can't see inside
   // the others are ahead of Jody, hauling Cal
   const ahead2 = [[-1036, -60], [-1020, -60], ...(route(V3(-1014, 0, -60), beyond) || [[beyond.x, beyond.z]]).map(q => q.slice())];
-  const drag = (a, off, spd, anim) => { let i = 0; const f = E.add(dt => { if (E.camMode !== 'follow') return; const t = ahead2[i]; if (!t) { a.play(a === cal ? 'Crouch_Idle_Loop' : 'Idle_Loop', { fade: 0.2 }); E.remove(f); return; } const tv = V3(t[0] + off, 0, t[1] + off); if (a.dist(tv) < 1.2) { i++; return; } a.face(tv, 8, dt); a.playLower(anim, { speed: anim === 'Sprint_Loop' ? spd / 3.6 : 1.2 }); a.playUpper(anim, { speed: anim === 'Sprint_Loop' ? spd / 3.6 : 1.2 }); const fw = a.forward(); a.pos.x += fw.x * spd * dt; a.pos.z += fw.z * spd * dt; E.world.collide(a.pos, 0.3); a.pos.y = E.world.height(a.pos.x, a.pos.z); }); return () => E.remove(f); };
+  const drag = (a, off, spd, anim) => { let i = 0; const mv = new Mover(0.3); const f = E.add(dt => { if (E.camMode !== 'follow') return; const t = ahead2[i]; if (!t) { a.play(a === cal ? 'Crouch_Idle_Loop' : 'Idle_Loop', { fade: 0.2 }); E.remove(f); return; } const tv = V3(t[0] + off, 0, t[1] + off); if (a.dist(tv) < 1.2) { i++; return; } a.playLower(anim, { speed: anim === 'Sprint_Loop' ? spd / 3.6 : 1.2 }); a.playUpper(anim, { speed: anim === 'Sprint_Loop' ? spd / 3.6 : 1.2 }); mv.step(a, tv, spd, dt); }); return () => E.remove(f); };
   const drags = [drag(pr, 0.8, 5.0, 'Sprint_Loop'), drag(mercy, -0.8, 5.0, 'Sprint_Loop'), drag(cal, 0, 4.8, 'Zombie_Walk_Fwd_Loop'), drag(teo, 0.4, 5.2, 'Sprint_Loop')];
   // the walkers come after Jody
   baySh.forEach((s, i) => { s.chase = true; s.target = P.a; s.stopAt = 0.5; s.chaseSpeed = 4.4; });

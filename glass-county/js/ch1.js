@@ -1,5 +1,5 @@
 // CHAPTER I: NIGHT BELL
-import { THREE, E, V3, C, AU, G, SKY, rand, clamp, CAST, npc, horse, walkTo, turnTo, rideRoute, rideAlong, scene, chatter, cutIn, cutOut, Ally, waitNear, goal, marker, timeTo } from './sx.js';
+import { THREE, E, V3, C, AU, G, SKY, rand, clamp, CAST, npc, horse, walkTo, turnTo, rideRoute, rideAlong, Mover, scene, chatter, cutIn, cutOut, Ally, waitNear, goal, marker, timeTo } from './sx.js';
 import { MAP, COLLIDERS, height } from './world.js';
 import { SPOTS } from './places.js';
 import { prop } from './assets.js';
@@ -528,10 +528,11 @@ async function placeRide(x, z, yaw) {
 function placeHorsesAtGate() { dime.setPos(-121, -737, Math.PI); mHorse.setPos(-127, -738, Math.PI * 1.05); }
 function placeAtGate() { placeHorsesAtGate(); P.a.setPos(-119.5, -742, Math.PI); mercy.setPos(-124, -743, Math.PI); C.fade(0, 1); }
 function followPlayer(a, dist = 2.5) {
+  const mv = new Mover(0.3);
   const f = E.add(dt => {
     const p = P.a.pos; const d = a.dist(p);
     if (d > dist + 0.6) {
-      const spd = d > 8 ? 4.6 : d > 4 ? 3 : 1.4; a.face(p, 6, dt); const fw = a.forward(); a.pos.x += fw.x * spd * dt; a.pos.z += fw.z * spd * dt; E.world.collide(a.pos, 0.3); a.pos.y = E.world.height(a.pos.x, a.pos.z);
+      const spd = d > 8 ? 4.6 : d > 4 ? 3 : 1.4; mv.step(a, p, spd, dt, 6);
       const an = spd > 3.5 ? 'Sprint_Loop' : spd > 2 ? 'Jog_Fwd_Loop' : 'Walk_Loop'; a.play(an, { speed: spd > 3.5 ? spd / 3.6 : spd > 2 ? spd / 2.7 : spd / 1.05 });
     } else a.play('Idle_Loop', { fade: 0.4 });
   });

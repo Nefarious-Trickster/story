@@ -11,7 +11,7 @@ const BLOCKERS = []; // meshes the cinematic camera must not sit inside
 export function buildWorld(onStep = () => {}) {
   E.world = {
     height, slope,
-    collide(p, r) { pushOut(p, r); wallPush(p, r); },
+    collide(p, r) { pushOut(p, r); wallPush(p, r); pushOut(p, r); wallPush(p, r); }, // twice: settles corners between two obstacles
     blocks: (a, b) => wallBlocks(a, b) || boxBlocks(a, b),
     camClear: (a, b) => Math.min(wallClearFrac(a, b), boxClearFrac(a, b)),
     blockers: BLOCKERS,
