@@ -125,7 +125,15 @@ export const C = {
   // choose the first camera position with a clear view of target
   pick(cands, target, skip = []) {
     for (const c of cands) { const gy = E.world.height(c.x, c.z) + 0.4; if (c.y < gy) c.y = gy; if (!this.blocked(c, target, skip)) return c; }
-    return cands[0];
+    // every candidate is blocked: slide each one in toward the target until it clears, keep the one that stays furthest out
+    let best = null, bk = 0;
+    for (const c of cands) {
+      for (let k = 0.85; k >= 0.3; k -= 0.11) {
+        const q = target.clone().lerp(c, k); const gy = E.world.height(q.x, q.z) + 0.4; if (q.y < gy) q.y = gy;
+        if (!this.blocked(q, target, skip)) { if (k > bk) { bk = k; best = q; } break; }
+      }
+    }
+    return best || cands[0];
   },
   stop() { shotFn = null; },
   blocked(from, to, skip = []) {
@@ -148,3 +156,10 @@ export const C = {
   update(dt, rdt) { if (shotFn && E.camMode === 'cine') shotFn(dt, rdt); },
 };
 E.add((dt, rdt) => C.update(dt, rdt));
+
+// soft key light that rides with the camera during cutscenes so faces read in shade and at night
+const fill = new THREE.PointLight(0xffe6cc, 0, 14, 1.6); E.scene.add(fill); let fillK = 0;
+E.add((dt, rdt) => {
+  fillK += ((E.camMode === 'cine' ? 1 : 0.35) - fillK) * Math.min(1, rdt * 3);
+  fill.position.copy(E.camera.position).add(V3(0, 0.6, 0)); fill.intensity = fillK * (E.fillMul ?? 6);
+});

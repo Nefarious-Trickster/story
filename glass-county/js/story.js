@@ -7,6 +7,7 @@ export const SAVE = {
 };
 export const STORY = {
   honor: 0, flags: {},
+  retry() { sessionStorage.setItem('gc.retry', '1'); location.reload(); },
   honorLine() { const h = this.honor; return h > 4 ? 'People in the Basin speak well of you.' : h > 1 ? 'You have a decent name.' : h < -3 ? 'People keep their distance.' : h < 0 ? 'Some people have doubts about you.' : 'Nobody has made up their mind about you yet.'; },
   async run(ch = 0) {
     const s = SAVE.get(); this.honor = s.honor || 0; this.flags = s.flags || {};

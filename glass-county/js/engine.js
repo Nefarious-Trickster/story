@@ -141,7 +141,8 @@ function loop() {
     camera.position.x += (Math.random() - .5) * s; camera.position.y += (Math.random() - .5) * s; camera.position.z += (Math.random() - .5) * s * .5;
     E.shake *= Math.pow(0.004, rdt);
   }
-  composer.render();
+  E.frame = (E.frame || 0) + 1;
+  if (!E.renderEvery || E.forceRender || E.frame % E.renderEvery === 0) { composer.render(); E.forceRender = false; }
   input.pressed.clear(); input.mdx = 0; input.mdy = 0;
 }
 export function start() { loop(); }

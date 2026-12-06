@@ -205,7 +205,7 @@ export class Player {
     const D = this.dl, I = E.input;
     if (!D.unlocked) return;
     if (!D.on) {
-      D.meter = Math.min(1, D.meter + dt * 0.045);
+      D.meter = Math.min(1, D.meter + dt * 0.045 * (this.dlRecharge || 1));
       if (play && this.armed && E.wasPressed('e') && D.meter > 0.25 && this.canShoot) { D.on = true; D.marks = []; E.slowScale = 0.18; E.slowT = 99; E.stillOn = true; AU.deadline(true); this.dlRelease = false; }
     } else {
       D.meter -= E.rdt * 0.16;

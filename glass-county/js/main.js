@@ -33,14 +33,16 @@ start();
     dime.turnRate = turn; dime.drive(dt, d > 25 ? 8 : 4, turn);
   });
   $('loadtxt').textContent = ''; $('load').style.display = 'none';
-  const pb = $('play'); pb.disabled = false; pb.textContent = SAVE.get().chapter ? 'New game' : 'Play';
-  if (SAVE.get().chapter) { $('cont').style.display = ''; }
+  const pb = $('play'); pb.disabled = false; pb.textContent = (SAVE.get().chapter || SAVE.get().cp1) ? 'New game' : 'Play';
+  if (SAVE.get().chapter || SAVE.get().cp1) { $('cont').style.display = ''; }
+  if (sessionStorage.getItem('gc.retry')) { sessionStorage.removeItem('gc.retry'); $('cont').textContent = 'Retry from checkpoint'; $('cont').style.display = ''; pb.style.display = 'none'; }
   if (Q.get('test')) { $('menu').classList.add('off'); $('fade').style.opacity = 0; window.__READY = true; return; }
   window.__READY = true;
   const go = async (fresh) => {
     AU.init(); $('menu').classList.add('off'); E.wantLock = true;
     try { E.canvas.requestPointerLock(); } catch (_) {}
-    await STORY.run(fresh ? 0 : SAVE.get().chapter || 0);
+    if (fresh) SAVE.set({ chapter: 0, cp1: 0, honor: 0, flags: {} });
+    await STORY.run(SAVE.get().chapter || 0);
   };
   pb.onclick = () => go(true); $('cont').onclick = () => go(false);
 })();
