@@ -149,12 +149,12 @@ function towerWorld() {
   // the held moment
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(2.3, 32, 24), new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
   sphere.position.set(0, 1.6, -2.5); w.addObj(sphere);
-  const glow = orb(0, 1.6, -2.5, 0xffe0a0, 4);
+  const glow = orb(0, 1.6, -2.5, 0xffe0a0, 3);
   // fade the held moment when the camera swings through it, so it never blinds the fight
   w.ups.push(() => {
     sphere.scale.setScalar(1 + Math.sin(E.time * 1.5) * 0.03);
     const d = E.camera.position.distanceTo(sphere.position), k = Math.min(1, Math.max(0, (d - 2.6) / 3));
-    sphere.material.opacity = 0.12 * k; glow.material.opacity = k;
+    sphere.material.opacity = 0.08 * k; glow.material.opacity = k;
   });
   const ck = pose('Knight', -0.3, -2.5, 0.3, 'Sit_Floor_Idle', 0.2, { show: ['1H_Sword'] });
   const el = pose('Rogue', 0.55, -1.9, -Math.PI / 2 + 0.3, 'Lie_Idle', 0.1, { scale: 0.72, y: 0.25 });
