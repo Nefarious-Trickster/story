@@ -88,8 +88,10 @@ export class Player {
     else if (v < 2.2) lower = ['Walk_Loop', (back ? -1 : 1) * v / 1.05];
     else if (v < 4.4) lower = ['Jog_Fwd_Loop', v / 2.7];
     else lower = ['Sprint_Loop', v / 3.6];
-    if (!this.a.busy) {
-      a.playLower(lower[0], { speed: lower[1], fade: 0.22 });
+    // in a cutscene, leave alone any pose the script set (sitting, kneeling, working)
+    const scripted = E.camMode !== 'follow' && a.layers?.L?.name && a.layers.L.name !== this._autoL;
+    if (!this.a.busy && !scripted) {
+      a.playLower(lower[0], { speed: lower[1], fade: 0.22 }); this._autoL = lower[0];
       const upper = aiming ? 'Pistol_Aim_Neutral' : this.armed && v < 2.2 ? (this.crouch || this.cover ? lower[0] : 'Pistol_Idle_Loop') : lower[0];
       a.playUpper(upper, { speed: upper === lower[0] ? lower[1] : 1, fade: 0.18 });
     }

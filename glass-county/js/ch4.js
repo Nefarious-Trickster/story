@@ -1001,7 +1001,7 @@ async function brushDime() {
 async function mercyNight() {
   await cutIn(); const fc = YARD.c;
   seatLog(P.a, YS[2], 0.1);
-  C.two(mercy, P.a, { dist: 3.4 });
+  C.two(mercy, P.a, { fov: 42 });
   await E.wait(1.2);
   await scene([
     ['mercy', 'Hey.', { to: 'jody', shot: 'keep' }],
@@ -1023,7 +1023,7 @@ async function mercyNight() {
 async function calTeoNight() {
   const cal = CAST.cal, teo = CAST.teo; const fc = YARD.c;
   await cutIn(); { const ang = 3.4, r = 2.9; P.a.setPos(fc.x + Math.sin(ang) * r, fc.z + Math.cos(ang) * r); P.a.faceNow(fc); P.a.play('Crouch_Idle_Loop', { fade: 0.1 }); P.a.root.position.y = height(P.a.pos.x, P.a.pos.z); }
-  C.two(cal, teo, { dist: 3.6 });
+  C.two(cal, teo, { fov: 42 });
   await E.wait(1);
   await scene([
     ['teo', 'Cal says there\'s a guy who lives in here.', { to: 'jody', shot: 'close', cam: { dist: 1.5 } }],
