@@ -1,5 +1,6 @@
 import { THREE, E, angDiff, clamp } from './engine.js';
 import { A, person, gun } from './assets.js';
+const LOCO = new Set(['Walk_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Fwd_Loop', 'Walk_Formal_Loop', 'Walk_Carry_Loop', 'Zombie_Walk_Fwd_Loop']);
 
 // Two animation layers: L (root, pelvis, legs) and U (spine up). A clip can drive both or either,
 // so a character can walk while aiming, talk while sitting, etc.
@@ -52,7 +53,7 @@ export class Actor {
   headPos(out) { return this.bonePos('Head', out).add(new THREE.Vector3(0, 0.08, 0)); }
   // ---- animation ----
   _set(layer, name, o) {
-    const Ly = this.layers[layer];
+    const Ly = this.layers[layer]; if (layer === 'L' && LOCO.has(name)) { this._locoAt = E.time; this._locoPos = this.pos.clone(); }
     const clip = layerClip(name, layer); if (!clip) { console.warn('missing clip', name); return null; }
     const a = this.mixer.clipAction(clip);
     if (Ly.cur === a && !o.force && o.loop !== false) { a.timeScale = o.speed ?? 1; return a; }
@@ -92,8 +93,18 @@ export class Actor {
       const o = this.oneShots[i];
       if (o.a.time >= o.end || !o.a.isRunning() || (this.layers.U.cur !== o.a && this.layers.L.cur !== o.a)) { this.oneShots.splice(i, 1); o.res(); }
     }
+    this.settle();
     this.root.updateMatrixWorld(true);
     this.procedural(dt);
+  }
+  // a walk or run loop that nobody is driving any more (a follower frozen by a cutscene, a script that
+  // moved on): if the body hasn't gone anywhere since, drop to standing
+  settle() {
+    const n = this.layers.L.name; if (!LOCO.has(n) || this.ride) return;
+    if (E.time - (this._locoAt ?? -1) < 0.3) { this._locoPos = this._locoPos || this.pos.clone(); return; }
+    const p = this._locoPos; if (p && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) > 0.05) { this._locoAt = E.time; p.copy(this.pos); return; }
+    const idle = n.startsWith('Crouch') ? 'Crouch_Idle_Loop' : 'Idle_Loop';
+    const up = this.layers.U.name === n; this._set('L', idle, { fade: 0.3 }); if (up && !this.busy) this._set('U', idle, { fade: 0.3 });
   }
   procedural(dt) {
     const B = this.bones;

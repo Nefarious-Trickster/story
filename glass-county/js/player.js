@@ -123,7 +123,7 @@ export class Player {
       if (E.held('left')) turn += 1; if (E.held('right')) turn -= 1;
       // camera-relative steering: holding W turns the horse toward where the camera looks
       if (E.held('fwd') && !E.held('left') && !E.held('right') && !E.held('aim')) turn = clamp(angDiff(h.yaw, this.camYaw) * 1.6, -1, 1);
-      if (E.hit('interact') && h.speed < 2) { this.dismount(); return; }
+      if (E.hit('interact') && h.speed < 2) { E.consume('interact'); this.dismount(); return; }
     } else if (this.autoRide) { const r = this.autoRide(dt); want = r.speed; turn = r.turn; }
     const turnRate = turn * lerp(1.9, 0.9, clamp(h.speed / 10, 0, 1));
     h.turnRate = turnRate; h.drive(dt, want, turnRate);
@@ -260,7 +260,7 @@ export class Player {
     if (!best && play && !this.mounted && this.horse && this.horse.dist(this.a) < 2.6 && this.canMount !== false) best = { label: 'Mount Dime', fn: () => this.mount(this.horse), r: 3, pos: this.horse.pos };
     this.near = best;
     C.prompt(best ? `{interact} ${best.label}` : null);
-    if (best && E.hit('interact')) { if (best.once) best.done = true; best.fn(); }
+    if (best && E.hit('interact')) { E.consume('interact'); if (best.once) best.done = true; best.fn(); }
   }
   addInteract(o) { this.interacts.push(o); return o; }
   clearInteracts() { this.interacts.length = 0; }

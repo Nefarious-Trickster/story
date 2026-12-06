@@ -126,6 +126,7 @@ export const E = {
   wasPressed(k) { return input.pressed.has(k); },
   held(act) { return !!input.keys[BIND[act]]; },
   hit(act) { return input.pressed.has(BIND[act]); },
+  consume(act) { input.pressed.delete(BIND[act]); },
   flash(a = 0.6) { grade.uniforms.uFlash.value = Math.max(grade.uniforms.uFlash.value, a); },
   hurtFx(a = 0.7) { grade.uniforms.uRed.value = Math.max(grade.uniforms.uRed.value, a); },
 };

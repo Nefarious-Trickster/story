@@ -68,6 +68,39 @@ export function rideAlong(h, lead, side = 1, back = 1.5) {
   return () => E.remove(f);
 }
 
+// a companion: follows the player on foot, and when the player rides she gets on her own horse
+// (it is brought up if it was left far off) and rides alongside; she gets down when the player does.
+// The returned stop() leaves her on foot, standing, wherever she is.
+export function companion(a, h, o = {}) {
+  const dist = o.dist ?? 2.5, mv = new Mover(0.3); let along = null;
+  const getDown = () => {
+    if (along) { along(); along = null; }
+    if (h && h.rider === a) { h.dismount(); const r = V3(-Math.cos(h.yaw), 0, Math.sin(h.yaw)), p = h.pos.clone().addScaledVector(r, -1.1); a.setPos(p.x, p.z, h.yaw); a.play('Idle_Loop', { fade: 0.3 }); }
+  };
+  const f = E.add(dt => {
+    const P = G.player; if (!P || E.camMode !== 'follow' || a.walking) return;
+    if (h && h.rider === a) {
+      if (P.mounted) return; // riding along
+      if (along) { along(); along = null; }
+      h.drive(dt, 0, 0); if (h.speed < 0.5) getDown();
+      return;
+    }
+    if (h && P.mounted && !h.passenger) {
+      // run to her horse and get up; if it's far off, it comes to her (from behind the camera's view)
+      if (h.dist(a) > 30) { const b = V3(a.pos.x - E.camera.position.x, 0, a.pos.z - E.camera.position.z).normalize(); h.setPos(a.pos.x + b.x * 7, a.pos.z + b.z * 7, Math.atan2(-b.x, -b.z)); h.speed = 0; }
+      if (h.dist(a) < 1.7) { h.mount(a); a.setYaw(h.yaw); along = rideAlong(h, P, o.side ?? 1, o.back ?? 2.5); return; }
+      a.play('Sprint_Loop', { speed: 1.2 }); mv.step(a, h.pos, 4.6, dt);
+      return;
+    }
+    const p = P.a.pos, d = a.dist(p);
+    if (d > dist + 0.6) {
+      const spd = d > 8 ? 4.6 : d > 4 ? 3 : 1.4; mv.step(a, p, spd, dt, 6);
+      a.play(spd > 3.5 ? 'Sprint_Loop' : spd > 2 ? 'Jog_Fwd_Loop' : 'Walk_Loop', { speed: spd > 3.5 ? spd / 3.6 : spd > 2 ? spd / 2.7 : spd / 1.05 });
+    } else a.play('Idle_Loop', { fade: 0.4 });
+  });
+  return () => { E.remove(f); getDown(); if (h) { h.speed = 0; h.turnRate = 0; } };
+}
+
 // ---------- dialogue scenes ----------
 // lines: [speakerKey|null, text, opts] or functions. Opts: shot (fn|'close'|'ots'|'two'|'keep'), to (listener key), dur, ambient
 export async function scene(lines, o = {}) {

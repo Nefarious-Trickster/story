@@ -1,5 +1,5 @@
 // CHAPTER II: LOWGATE
-import { THREE, E, V3, C, AU, G, SKY, rand, clamp, CAST, npc, horse, walkTo, turnTo, rideRoute, rideAlong, Mover, scene, chatter, cutIn, cutOut, Ally, waitNear, goal, marker, timeTo } from './sx.js';
+import { THREE, E, V3, C, AU, G, SKY, rand, clamp, CAST, npc, horse, walkTo, turnTo, rideRoute, rideAlong, Mover, companion, scene, chatter, cutIn, cutOut, Ally, waitNear, goal, marker, timeTo } from './sx.js';
 import { MAP, height } from './world.js';
 import { SPOTS } from './places.js';
 import { prop } from './assets.js';
@@ -730,18 +730,7 @@ const SECTIONS = {
 };
 
 // ---------- helpers ----------
-function followMe(a, dist = 2.5) {
-  const mv = new Mover(0.3);
-  const f = E.add(dt => {
-    if (E.camMode !== 'follow') return;
-    const p = P.a.pos; const d = a.dist(p);
-    if (d > dist + 0.6) {
-      const spd = d > 8 ? 4.6 : d > 4 ? 3 : 1.4; mv.step(a, p, spd, dt, 6);
-      a.play(spd > 3.5 ? 'Sprint_Loop' : spd > 2 ? 'Jog_Fwd_Loop' : 'Walk_Loop', { speed: spd > 3.5 ? spd / 3.6 : spd > 2 ? spd / 2.7 : spd / 1.05 });
-    } else a.play('Idle_Loop', { fade: 0.4 });
-  });
-  return () => E.remove(f);
-}
+function followMe(a, dist = 2.5) { return companion(a, a === mercy ? mHorse : null, { dist }); }
 async function talk(a, lines) {
   await cutIn(); a.faceNow(P.a.pos); P.a.faceNow(a.pos);
   const key = Object.keys(CAST).find(k => CAST[k] === a);
