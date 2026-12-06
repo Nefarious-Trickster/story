@@ -60,8 +60,66 @@ export function drawPage(i) {
     ctx.fillStyle = '#d8ccb0'; ctx.fillRect(70, 60, W - 140, H - 120);
     ctx.font = '64px Georgia'; for (let k = 0; k < 7; k++) { ctx.fillStyle = `rgba(36,32,44,${0.12 + k * 0.05})`; ctx.fillText('0 6 1 1', 196 + (Math.random() - 0.5) * 4, 262 + (Math.random() - 0.5) * 4); }
     ctx.font = 'italic 15px Georgia'; ctx.fillStyle = 'rgba(36,32,44,0.4)'; ctx.fillText('bacon. coffee if they have it. matches', 110, 110);
-  }
+  } else if (i >= 6) drawPage5(i, ctx, W, H);
   return cv;
+}
+// ---------- Chapter V paper ----------
+function ink(ctx, txt, x, y, font, a = 0.82, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = font; ctx.fillStyle = `rgba(30,28,40,${a})`; ctx.fillText(txt, 0, 0); ctx.restore(); }
+function sketchHorse(ctx, x, y, s, flip = 1) { // a quick side-on horse in pencil, the way a kid draws one he's looked at a lot
+  const P = (pts, w, a) => pencil(ctx, pts.map(([u, v]) => [x + u * s * flip, y + v * s]), w, a);
+  P([[-40, -30], [30, -32], [44, -44], [58, -60], [70, -56], [66, -46], [52, -34], [46, -14], [36, -4], [-34, -2], [-46, -16], [-40, -30]], 1.8, 0.8);
+  for (const lx of [-34, -24, 26, 36]) P([[lx, -4], [lx + 2, 40]], 1.6, 0.75);
+  P([[-44, -24], [-58, -4], [-56, 14]], 1.4, 0.6); P([[58, -60], [54, -70]], 1.2, 0.6);
+}
+function drawPage5(i, ctx, W, H) {
+  if (i === 6) { // the paper band from round a bundle of scrip
+    ctx.fillStyle = '#3a3430'; ctx.fillRect(0, 0, W, H); for (let k = 0; k < 2000; k++) { ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.15})`; ctx.fillRect(Math.random() * W, Math.random() * H, 3, 3); }
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.04); ctx.fillStyle = '#d9cfb4'; ctx.fillRect(-280, -92, 560, 184);
+    ctx.strokeStyle = 'rgba(40,60,90,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(-268, -80, 536, 160);
+    logo(ctx, -224, -30, 26, 2); ink(ctx, 'HALVORSEN-TEAGUE  ·  LOWGATE OFFICE', -184, -40, 'bold 20px Arial');
+    ink(ctx, 'PAID OUT', -184, -6, 'bold 16px Arial', 0.7); ink(ctx, '40 SCRIP', -84, -6, 'bold 24px Georgia');
+    ink(ctx, 'WINDOW 2', -184, 30, '16px Arial', 0.7); ink(ctx, '27  ·  16:10', -84, 30, 'bold 22px Courier New');
+    ink(ctx, 'CHIT', -184, 62, '16px Arial', 0.7); ink(ctx, '4471', -84, 62, 'bold 22px Courier New');
+    ctx.restore();
+  } else if (i === 7) { // Teo: the horses at night, and somebody at one of them
+    ctx.fillStyle = 'rgba(40,38,44,0.08)'; ctx.fillRect(0, 0, W, H);
+    pencil(ctx, [[40, 300], [600, 296]], 2.2, 0.8); for (const x of [60, 330, 590]) pencil(ctx, [[x, 300], [x, 380]], 2, 0.75); // the rail
+    sketchHorse(ctx, 140, 330, 1.25); sketchHorse(ctx, 300, 334, 1.2); sketchHorse(ctx, 470, 330, 1.3, -1);
+    // the man: tall, a hat, one arm in the bag on the middle horse's flank
+    const mx = 340, my = 238; pencil(ctx, [[mx - 22, my - 104], [mx + 22, my - 104]], 3, 0.85); pencil(ctx, [[mx - 12, my - 104], [mx - 10, my - 124], [mx + 10, my - 124], [mx + 12, my - 104]], 2.4, 0.85);
+    pencil(ctx, [[mx, my - 104], [mx - 2, my - 90]], 1.4, 0.6); const coat = [[mx - 4, my - 90], [mx - 22, my - 60], [mx - 28, my + 40], [mx + 26, my + 40], [mx + 18, my - 60], [mx + 4, my - 90]]; pencil(ctx, coat, 2.2, 0.85);
+    pencil(ctx, [[mx - 18, my - 58], [mx - 46, my - 6], [mx - 52, my + 26]], 2, 0.8); pencil(ctx, [[mx - 12, my + 40], [mx - 12, my + 96]], 2, 0.8); pencil(ctx, [[mx + 12, my + 40], [mx + 14, my + 96]], 2, 0.8);
+    for (let k = 0; k < 40; k++) { const x = mx - 26 + Math.random() * 50, y = my - 80 + Math.random() * 110; pencil(ctx, [[x, y], [x + 8, y + 12]], 1, 0.35); } // he shaded the coat in
+    pencil(ctx, [[300, 296], [302, 270], [318, 270], [316, 296]], 1.6, 0.7); // the bag
+    ink(ctx, 'the night we got back', 40, 50, 'italic 22px Comic Sans MS, cursive', 0.6, -0.02);
+    ink(ctx, 'no moon', 470, 70, 'italic 18px Comic Sans MS, cursive', 0.5, 0.03); pencil(ctx, [[540, 90], [552, 100], [554, 116], [544, 128]], 1.2, 0.4);
+  } else if (i === 8) { // Gil's chit book: carbon stubs, Company paper
+    ctx.fillStyle = '#c9bea2'; ctx.fillRect(0, 0, W, H);
+    logo(ctx, 60, 50, 20, 1.6); ink(ctx, 'H-T  BEARER CHITS  ·  BOOK 89', 92, 58, 'bold 18px Arial', 0.7);
+    const rows = [['4468', '40', '13'], ['4469', '40', '20'], ['4470', '12', '22'], ['4471', '40', '27'], ['4472', '', '']];
+    rows.forEach(([n, amt, d], k) => {
+      const y = 110 + k * 66; ctx.strokeStyle = 'rgba(40,40,60,0.35)'; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(40, y + 44); ctx.lineTo(W - 40, y + 44); ctx.stroke(); ctx.setLineDash([]);
+      ink(ctx, 'No. ' + n, 50, y + 24, 'bold 20px Courier New', 0.75);
+      if (amt) { ink(ctx, amt + ' scrip', 220, y + 24, '20px Courier New', 0.6); ink(ctx, 'day ' + d, 380, y + 24, '20px Courier New', 0.6); ink(ctx, 'W2', 520, y + 24, '20px Courier New', 0.5); }
+      else ink(ctx, '(blank)', 220, y + 24, 'italic 18px Georgia', 0.35);
+    });
+  } else if (i === 9) { // the pay window log, copied out in the clerk's small careful hand
+    ink(ctx, 'LOWGATE OFFICE — WINDOW 2 — DAY 27', 40, 34, 'bold 17px Arial', 0.7);
+    const cols = ['TIME', 'CHIT', 'AMT', 'TO']; [40, 130, 230, 310].forEach((x, k) => ink(ctx, cols[k], x, 70, 'bold 14px Arial', 0.55));
+    const rows = [['09:40', '4402', '12', 'Hollis, feed acct'], ['11:05', '4410', '6', 'Mrs. Tarr'], ['13:30', '4433', '20', 'livery (Bo)'], ['16:10', '4471', '40', 'bearer. a man, tall. hat.'], ['17:45', '4479', '8', 'Ma B. (bar)']];
+    rows.forEach((r, k) => { const y = 110 + k * 52; [40, 130, 230, 310].forEach((x, j) => ink(ctx, r[j], x, y, 'italic 19px Georgia', k === 3 ? 0.9 : 0.62)); });
+    ctx.strokeStyle = 'rgba(150,40,30,0.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(330, 110 + 3 * 52 - 7, 290, 22, 0, 0, Math.PI * 2); ctx.stroke(); // Ma ringed it
+    ink(ctx, '— copied, P.', 430, 400, 'italic 16px Georgia', 0.5);
+  } else if (i === 10 || i === 11) { // Mercy's catalog: a whole house, sent in crates
+    ctx.fillStyle = '#e4dcc4'; ctx.fillRect(0, 0, W, H);
+    ink(ctx, 'THE HOMESTEAD  No. 4', 60, 60, 'bold 30px Georgia', 0.8); ink(ctx, 'Shipped complete. Thirty crates. Any man can raise it in a week.', 60, 92, 'italic 16px Georgia', 0.65);
+    const hx = 200, hy = 330; pencil(ctx, [[hx - 120, hy], [hx - 120, hy - 110], [hx, hy - 190], [hx + 120, hy - 110], [hx + 120, hy], [hx - 120, hy]], 2.2, 0.75);
+    pencil(ctx, [[hx - 20, hy], [hx - 20, hy - 60], [hx + 20, hy - 60], [hx + 20, hy]], 1.8, 0.7); for (const wx of [-80, 60]) pencil(ctx, [[hx + wx, hy - 80], [hx + wx + 30, hy - 80], [hx + wx + 30, hy - 50], [hx + wx, hy - 50], [hx + wx, hy - 80]], 1.6, 0.7);
+    pencil(ctx, [[hx - 160, hy + 4], [hx + 170, hy + 4]], 1.4, 0.5);
+    ['Four rooms and a porch', 'Pine floors', 'Glass in every window', 'Price on request'].forEach((t, k) => ink(ctx, t, 380, 200 + k * 30, '17px Georgia', 0.6));
+    ctx.fillStyle = 'rgba(160,140,100,0.5)'; ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(W - 70, 0); ctx.lineTo(W, 70); ctx.fill(); // she folded the corner down
+    if (i === 11) ink(ctx, 'go on, then', 380, 380, 'italic 26px Georgia', 0.75, -0.05);
+  }
 }
 export async function notebook(pages, lines) {
   let el = document.getElementById('notebook');

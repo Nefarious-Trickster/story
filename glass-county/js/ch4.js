@@ -905,12 +905,7 @@ const SECTIONS = {
     await E.wait(3.5);
     await C.fade(1, 2.5);
     await C.card('', 'END OF CHAPTER IV', '', 4);
-    SAVE.set({ chapter: 4, cp4: 0 });
-    await C.fade(0, 0.1); C.letterbox(false);
-    document.getElementById('menu').classList.remove('off');
-    document.querySelector('#menu .tag').textContent = 'Chapter V is being built. Thanks for playing this far.';
-    document.getElementById('play').textContent = 'Start over'; document.getElementById('cont').style.display = 'none';
-    await new Promise(() => {});
+    await E.waitReal(1.0); SAVE.set({ chapter: 4, cp4: 0, cp5: 0 });
   },
 };
 
