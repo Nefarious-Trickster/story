@@ -1,77 +1,52 @@
-# Writing sample (no spoilers: none of these characters or events are in the game)
+# Writing sample: the approved dialogue standard (no spoilers)
 
-This shows the dialogue style planned for the next game. Judge only the writing: does it sound like people, or like AI?
-
----
-
-**A water pump outside a shut-down relay station. Late afternoon. Two riders, ORLA and BENNETT, are watering their horses. A STRANGER sits on the station steps, eating beans out of the can.**
-
-ORLA: Pump's slow.
-
-BENNETT: Pump's always slow. You say that every time.
-
-ORLA: It's slower.
-
-*(Bennett works the handle. It groans. Nothing, then a cough of brown water.)*
-
-BENNETT: There. Champagne.
-
-STRANGER: I wouldn't let them drink that first bit.
-
-*(They look at him. He keeps eating.)*
-
-STRANGER: Rust. Gives them the runs. Then you're walking.
-
-ORLA: You the station man?
-
-STRANGER: Station man left in the spring. I'm the man who sits where he used to sit.
-
-BENNETT: That's not a job.
-
-STRANGER: Pays the same as his did, lately.
-
-*(Orla lets the water run clear. Her horse pushes its nose in.)*
-
-ORLA: Kept anything back there? Feed, cartridges. We'd pay.
-
-STRANGER: Pay with what?
-
-BENNETT: Money. — Some money.
-
-STRANGER: I've got a sack of oats and forty-five long. The oats have a mouse in them. The mouse is free.
-
-ORLA: How much without the mouse.
-
-STRANGER: Same price. He's not a big mouse.
-
-*(Bennett laughs, then stops, because the Stranger is looking past him at the road.)*
-
-STRANGER: Your friends ride grey horses?
-
-BENNETT: We haven't got friends.
-
-STRANGER: *(standing, slowly, setting the can down on the step)* Then I'd take the oats and not haggle.
-
-*(Orla is already checking her cinch. She doesn't look at the road.)*
-
-ORLA: How many.
-
-STRANGER: Enough that I'm going inside.
-
-BENNETT: You're just going to leave us out here?
-
-STRANGER: I'm leaving you the mouse.
-
-*(He goes in. The door shuts. A bolt slides. Bennett looks at Orla.)*
-
-BENNETT: Should've let them drink the rust.
-
-ORLA: Mount up.
+None of these characters or events are in the game. This is the reference for how dialogue should sound.
 
 ---
 
-**What this sample is testing:**
-- Characters talk about the pump, oats and a mouse, while the real scene is danger arriving.
-- Nobody explains the theme or their feelings.
-- The joke runs on, then the tension cuts it off.
-- Short, specific lines, not dramatic one-word fragments.
+*A water pump outside a shut-down relay station. Late afternoon. ORLA and BENNETT water their horses. A STRANGER sits on the station steps, eating beans out of the can.*
+
+**ORLA:** Pump's slow.
+**BENNETT:** It's always slow.
+**ORLA:** Yeah but it's like, slower.
+
+*(Brown water coughs out.)*
+
+**BENNETT:** Ugh. Okay. That's— yeah, no.
+**STRANGER:** I wouldn't let 'em drink that.
+**BENNETT:** What?
+**STRANGER:** The first bit. It's rusty. They'll get sick.
+**ORLA:** Oh. Thanks.
+
+*(Pause.)*
+
+**ORLA:** You work here?
+**STRANGER:** No. Guy that worked here left. Back in, uh… spring, I think.
+**BENNETT:** So you just… sit here?
+**STRANGER:** Pretty much.
+**ORLA:** You got any feed back there? Or ammo? We can pay.
+**STRANGER:** With what?
+**BENNETT:** Money? We've got some money.
+**STRANGER:** I got oats. Think there's a mouse in 'em. And some forty-fives.
+**ORLA:** How much for the oats?
+**STRANGER:** I dunno. Ten?
+**BENNETT:** Ten? For oats with a mouse in—
+**STRANGER:** *(looking past them)* Hey— those your friends?
+**BENNETT:** What friends?
+**STRANGER:** On the road.
+
+*(Orla turns. Looks.)*
+
+**ORLA:** …No.
+**STRANGER:** Okay. Yeah, I'm gonna go inside.
+**BENNETT:** Wait, what? Who are they?
+**STRANGER:** Just take the oats.
+
+*(The door shuts. A bolt slides.)*
+
+**BENNETT:** Orla, who—
+**ORLA:** Get on the horse.
+
+---
+
+**Why it works:** the turns are short and loosely built, with dropped words ("Back in spring"), vague words, hesitation ("uh"), mishearing and checking ("What?"), and interruptions under tension. The humor happens by accident. Nobody gets a quotable line.

@@ -34,23 +34,23 @@ Rule: no two characters sound alike. Each sheet lists what they would *never* sa
 - Twelve years in the Basin. Rides a grey mare with a machine foreleg named **Dime**.
 - Dry, short sentences, practical. Notices physical details (tack, weather, weapons) rather than feelings. Deflects with understatement. Swears rarely, and it lands.
 - Loves: Dime, Mercy, coffee that isn't chicory.
-- Voice example: "That's a lot of horse for a man who can't sit one."
+- Voice example: "You're gonna fall off that thing. — No, you are. Shorten the stirrups."
 - Never says: anything about destiny, "I have to do this," speeches about freedom, a metaphor longer than four words.
 
 ### Abel Pruitt, 56, the crew's leader
 - Reads from a battered ledger of the names of everyone who's died in the Rows. Charming, funny, generous with food and stories, and long-winded. Tells stories about people who might not exist. Quotes things he half-remembers and gets them wrong on purpose to see who corrects him.
 - Under pressure, gets quieter and more polite. That's the tell.
-- Voice example: "Cal, son, if you're going to be stupid, be stupid quiet. Stupid loud gets people buried."
+- Voice example: "Cal. Cal, hey. Sit down a second. You're talking real loud, son, and I don't— I just don't know who's listening, you know?"
 - Never says: "trust me" (he makes *you* say it), anything cruel out loud until Chapter VII.
 
 ### Mercy Lund, 38, sharpshooter
 - Jody's closest friend. Quiet, funny in a deadpan way, a reader (trades for any scrap of printed paper). Hums the same three bars of a song nobody knows. Calls Jody "Marsh."
-- Voice example: "I'm not saying the plan's bad. I'm saying I'd like it in writing so I can read it at your funeral."
+- Voice example: "I mean it's a plan. It's a… yeah. I don't like it, Marsh."
 - Never says: "I love you" (she says "go on, then" instead).
 
 ### Hettie Vance, 47, mechanic and camp doctor
 - Fixes Dime's leg and everyone's implants. Loud, profane, warm, permanently annoyed. Calls everyone by the wrong name on purpose, except Jody.
-- Voice example: "Hold still, Carl." "It's Cal." "It's whatever I need it to be while I've got a hand in your shoulder."
+- Voice example: "Hold still, Carl." "It's Cal." "Yeah, okay, hold still."
 
 ### Cal Odum, 22, gunman
 - Two years in. Wants Pruitt to be proud of him. Brags, then apologizes. Talks too fast when scared. Is the one who'd be blamed as the rat if Mercy weren't.
@@ -62,11 +62,11 @@ Rule: no two characters sound alike. Each sheet lists what they would *never* sa
 
 ### Sheriff Amos Kett, 60, the Company's lawman in Lowgate
 - Tired, fair within the rules, loathes the Company and serves it anyway. Talks like a man filling out forms. Has a daughter in town.
-- Voice example: "You're under arrest, Marsh, or you're buying me a drink. I'm easy about which, but I need to know before I sit down."
+- Voice example: "Marsh. You here to drink or you here for trouble? ...Okay. Well, sit down then, I guess."
 
 ### Director Sabine Okafor, Halvorsen-Teague (seen only on screens and outside)
 - Never raises her voice. Uses first names. Talks about costs, never people. Believes she's the adult in the room.
-- Voice example: "Jody. You were the best observer we ever put in. I'd like that to still be true on Thursday."
+- Voice example: "Jody, hi. Okay, so— I'm going to be straight with you, because I think you'd prefer that."
 
 ### Delia Brandt ("Ma"), 60s, owns the Silver Spoke saloon
 - Information broker. Says everything as a price. Side-quest giver.
@@ -134,18 +134,42 @@ Each chapter mixes riding and talking, a main mission, and quiet camp time with 
 - **Dime:** call with a whistle; she can be hurt and patched by Hettie. The bond matters: one late scene depends on whether you looked after her.
 - **Camp:** contribute supplies, talk to crew between chapters, small story-tied tasks.
 
-## 6. Writing rules (the anti-"AI voice" checklist)
-Every line gets checked against this before it ships.
-1. **No theme statements.** Nobody says what the story means. Cut any line that could be a poster.
-2. **No dramatic fragments** like "Not like this." / "Every single one." Drama goes in what people do.
-3. **Subtext:** people talk about coffee, horses, a debt or a card game while the real thing sits underneath.
-4. **Concrete details over abstractions:** "the left stirrup's been loose since August," not "things are falling apart."
-5. **Interruptions, misunderstandings, unfinished sentences and jokes that don't land** are fine, even good.
-6. **Each character sounds like their voice sheet;** anyone's line should identify the speaker without a name tag.
-7. **Banned words and phrases:** echoes, whispers (as a metaphor), "the weight of," shattered, tapestry, testament, "a dance of," "something shifted," "I have to," "we need to talk," destiny, fate, "the hour," "it's not about," "you don't understand," "some things are worth," "what have we become," "for what it's worth," "it ends now," "there's no going back," and any line ending in a solemn one-word sentence.
-8. **The cutting pass:** after drafting a scene, cut a third of the lines.
-9. **Humor in every scene before Ch V,** and even after it, in small doses.
-10. **Big moments are quiet:** the biggest emotional beats get the fewest words.
+## 6. Writing rules: how people actually talk (user-approved standard, 2026-12-06)
+Based on corpus and conversation-analysis research (Leech, Biber et al., Rühlemann, O'Keeffe, Schiffrin; disfluency and repair studies). Every line is checked against this list.
+
+**Real speech does this:**
+1. **Short turns.** Most turns are one clause. Long turns only happen when someone tells a story, and stories ramble.
+2. **Loose structure.** Clauses get chained with "and," "so" and "but." No balanced, parallel or mirrored sentences.
+3. **Dropped words:** "Doesn't matter." "Want some?" "Back in spring."
+4. **Vague words:** stuff, thing, kind of, or whatever, this guy, that place.
+5. **Small words that steer the talk:** well, so, I mean, like, anyway, okay, yeah, no.
+6. **Hesitation and self-correction:** uh, um, "it's the— no, the other one," trailing off.
+7. **Mishearing and checking:** "What?" "The rust?" "Wait, who?" People don't instantly understand each other.
+8. **Listener reactions:** yeah, huh, oh, mm, right.
+9. **Interruptions and cut-offs,** especially under tension.
+10. **Plain, literal words.** Humor happens by accident, from the situation, not from crafted punchlines.
+
+**Banned (these are the "writing" tells):**
+- Parallel or mirrored constructions ("I'm the man who sits where he used to sit").
+- Setup-and-punchline lines, and lines built to be quoted.
+- Any metaphor or simile in dialogue, unless it's a stock phrase a real person would say.
+- Dramatic fragments ("Not like this." "Every single one."), and solemn one-word sentences.
+- Theme statements: nobody says what the story means.
+- Characters explaining their feelings in complete, well-formed sentences.
+- Deliberately formatted pauses for effect ("Money. — Some money.").
+- Phrases: echoes, whispers, the weight of, shattered, tapestry, testament, something shifted, I have to, we need to talk, destiny, fate, it's not about, you don't understand, some things are worth, what have we become, for what it's worth, it ends now, there's no going back.
+
+**Readability limits** (keeps realism from turning into noise):
+- At most one filler ("uh," "um," "like") per two turns per character, and each character has their own habits.
+- Fillers drop away in action and danger. People get short and blunt then.
+
+**Process:**
+- Draft each scene.
+- Cut a third of the lines.
+- Check every line against the list.
+- Read the scene aloud (in head) for each character's voice; any line should identify its speaker without a name tag.
+- Big emotional beats get the fewest words.
+- Reference sample: `samples/WRITING_SAMPLE.md` (the approved version).
 
 ## 7. Production notes
 - **Maps:** one connected Basin terrain (about 2 × 2 km playable, streamed or LOD'd) with regions:
