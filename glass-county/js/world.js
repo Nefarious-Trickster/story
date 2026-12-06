@@ -183,7 +183,9 @@ function updateSky(S) {
   const focus = E.focus || E.camera.position;
   S.sun.position.copy(focus).addScaledVector(lightDir, 400); S.sun.target.position.copy(focus);
   S.sun.color.copy(K.sunC); S.sun.intensity = K.sunI * (E.lightMul ?? 1);
-  S.hemi.color.copy(K.sky); S.hemi.groundColor.copy(K.gnd); S.hemi.intensity = K.hemiI * (E.lightMul ?? 1);
+  S.hemi.color.copy(K.sky); S.hemi.groundColor.copy(K.gnd); const cp = E.camera.position, inRows = sstep(740, 790, Math.max(Math.abs(cp.x), Math.abs(cp.z)));
+  // inside the Rows the sun rarely reaches the floor; the pale walls bounce a lot of light around instead
+  S.hemi.intensity = K.hemiI * (E.lightMul ?? 1) * (1 + 0.45 * inRows);
   S.fog.color.copy(K.hor); S.fog.density = lerp(0.0007, 0.0016, night) * (E.fogMul ?? 1);
   const u = S.skyMat.uniforms; u.uHor.value.copy(K.hor); u.uZen.value.copy(K.zen); u.uSun.value.copy(sunDir); u.uSunC.value.copy(K.sunC); u.uNight.value = night; u.uCity.value = night;
   S.dome.position.copy(E.camera.position);

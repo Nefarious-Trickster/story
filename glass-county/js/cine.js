@@ -1,6 +1,7 @@
 import { THREE, E, V3, ease, clamp } from './engine.js';
 import { AU } from './audio.js';
 import { ACTORS } from './actor.js';
+import { HORSES } from './horse.js';
 
 const $ = id => document.getElementById(id);
 const camLook = V3();
@@ -151,6 +152,15 @@ export const C = {
         if (Math.hypot(x - p.x, z - p.z) < 0.45 && y > p.y - 0.1 && y < p.y + 2.0) return true;
       }
     }
+    // horses: a fat capsule along the body (head and neck included)
+    for (const h of HORSES) {
+      if (!h.root || !h.root.visible) continue; const f = h.forward(); const p = h.pos;
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14 * 0.95; const x = from.x + (to.x - from.x) * t, y = from.y + (to.y - from.y) * t, z = from.z + (to.z - from.z) * t;
+        const dx = x - p.x, dz = z - p.z; const along = clamp(dx * f.x + dz * f.z, -1.1, 1.6);
+        if (Math.hypot(dx - f.x * along, dz - f.z * along) < 0.55 && y > p.y + 0.3 && y < p.y + 2.3) return true;
+      }
+    }
     return false;
   },
   update(dt, rdt) { if (shotFn && E.camMode === 'cine') shotFn(dt, rdt); },
@@ -161,5 +171,5 @@ E.add((dt, rdt) => C.update(dt, rdt));
 const fill = new THREE.PointLight(0xffe6cc, 0, 14, 1.6); E.scene.add(fill); let fillK = 0;
 E.add((dt, rdt) => {
   fillK += ((E.camMode === 'cine' ? 1 : 0.35) - fillK) * Math.min(1, rdt * 3);
-  fill.position.copy(E.camera.position).add(V3(0, 0.6, 0)); fill.intensity = fillK * (E.fillMul ?? 6);
+  fill.position.copy(E.camera.position).add(V3(0, 0.6, 0)); fill.intensity = fillK * (E.fillMul ?? 22);
 });

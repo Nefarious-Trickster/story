@@ -157,10 +157,22 @@ function buildCamp() {
 
 // The fallen wall in the Rows: a 40 m slab that came down across the yard, broken in two, with its machinery exposed
 function buildSalvage() {
-  const s = MAP.salvage; const conc = triMat(A.tex.concrete_slab_wall_d, 1 / 7, 0xb0aaa0);
+  const s = MAP.salvage; const conc = triMat(A.tex.concrete_slab_wall_d, 1 / 7, 0xd8d0c4);
   const g = new THREE.Group();
   const a = new THREE.Mesh(new THREE.BoxGeometry(1.6, 18, 16), conc); a.position.set(0, 3.2, -5); a.rotation.set(1.35, 0, 0.1); g.add(a);
   const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 14, 16), conc); b.position.set(1.2, 1.6, 9); b.rotation.set(1.5, 0.3, -0.2); g.add(b);
+  // the wall's light strip came down with it, still half alive
+  const stripM = new THREE.MeshStandardMaterial({ color: 0x0a1a1c, emissive: 0x2ab8c8, emissiveIntensity: 2.5 });
+  const sa = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.28, 15.6), stripM); sa.position.set(0, 7.6, 0); a.add(sa);
+  const sb = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.28, 15.6), stripM); sb.position.set(0, -5.8, 0); b.add(sb);
+  const glow = new THREE.PointLight(0x40d0e0, 0, 16, 1.5); glow.position.set(0, 3, 1); g.add(glow);
+  // panel seams cut across both slabs so they read as pieces of the Rows, not loose concrete
+  const seamM = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 1 });
+  for (const [m, len] of [[a, 18], [b, 14]]) {
+    for (let y = -len / 2 + 5; y < len / 2; y += 5) { const sm = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.12, 15.7), seamM); sm.position.y = y; m.add(sm); }
+    for (let z = -6; z <= 6; z += 4) { const sm = new THREE.Mesh(new THREE.BoxGeometry(1.64, len - 0.2, 0.12), seamM); sm.position.z = z; m.add(sm); }
+  }
+  let fl = 0; E.add(dt => { fl -= dt; if (fl <= 0) { fl = Math.random() < 0.15 ? 0.05 + Math.random() * 0.12 : 0.4 + Math.random() * 2.2; const on = fl > 0.3 ? 1 : 0.15; stripM.emissiveIntensity = 2.5 * on; glow.intensity = 9 * on; } });
   // exposed track machinery
   const metal = new THREE.MeshStandardMaterial({ color: 0x5a5c60, metalness: 0.8, roughness: 0.45 });
   const rust = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, metalness: 0.4, roughness: 0.8 });

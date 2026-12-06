@@ -161,6 +161,8 @@ const SECTIONS = {
     if (first) { SKY.tod = 18.35; P.a.setPos(-124, -842, Math.PI); mercy.setPos(-121, -840, Math.PI); placeHorsesAtGate(); }
     const s = MAP.salvage;
     await cutIn(); C.obj(null);
+    // stage them a few steps short of their marks so they walk into the shot and stop before anyone speaks
+    mercy.setPos(s.x + 8.5, s.z + 15.5, Math.PI * 1.2); P.a.setPos(s.x + 11.5, s.z + 14.2, Math.PI * 1.2);
     walkTo(mercy, s.x + 6, s.z + 12, { face: V3(s.x, 0, s.z) });
     walkTo(P.a, s.x + 9, s.z + 11, { face: V3(s.x, 0, s.z) });
     C.shot({ from: V3(s.x + 14, 2.2, s.z + 18), to: V3(s.x + 12, 4.5, s.z + 16), look: V3(s.x, 3, s.z), dur: 6, fov: 44 });
@@ -213,6 +215,11 @@ const SECTIONS = {
     await cutIn();
     // the scavengers walk in from the far side of the yard
     const royce = new Gunman(LOOK.royce, s.x - 30, s.z - 2, { yaw: Math.PI / 2, hp: 120, acc: 0.34, dmg: 18, gun: 'Revolver_3' }); CAST.royce = royce.a; royce.frozen = true;
+    // Royce goes down wounded rather than dead
+    royce.die = function (dir) {
+      this.alive = false; this.hp = 1; G.enemies.delete(this); TARGETS.delete(this); if (this.cover) this.cover.taken = null; E.remove(this._u);
+      this.a.hold(null); this.a.once('Hit_Knockback', { fade: 0.05 }).then(() => this.a.play('Crouch_Idle_Loop', { fade: 0.3 }));
+    };
     const scav = [];
     const spots = [[-26, -10], [-27, 7], [-31, 12], [-30, -14]];
     spots.forEach(([dx, dz], i) => { const g = new Gunman(LOOK.scav(i), s.x + dx - 4, s.z + dz, { yaw: Math.PI / 2, hp: 70, acc: 0.3, dmg: 15, gun: i === 2 ? 'Shotgun_SawedOff' : 'Revolver_3', rusher: i === 1 }); g.frozen = true; scav.push(g); CAST['scav' + i] = g.a; });
@@ -264,11 +271,6 @@ const SECTIONS = {
       chatter([['mercy', 'Marsh, the— do your eye thing!']]);
       C.hint('<b>Hold E</b> for Deadline: time slows.<br><b>Click</b> heads to mark them, let go of <b>E</b> to fire.', 11);
     }
-    // Royce goes down wounded rather than dead
-    royce.die = function (dir) {
-      this.alive = false; this.hp = 1; G.enemies.delete(this); TARGETS.delete(this); if (this.cover) this.cover.taken = null; E.remove(this._u);
-      this.a.hold(null); this.a.once('Hit_Knockback', { fade: 0.05 }).then(() => this.a.play('Crouch_Idle_Loop', { fade: 0.3 }));
-    };
     await E.until(() => [royce, ...scav].every(g => !g.alive));
     E.remove(watch); ally.stop(); AU.setMood('none'); C.obj(null);
     await E.wait(1.2);
@@ -321,7 +323,7 @@ const SECTIONS = {
     setBeacons(0xff3018); E.flash(0.05);
     await scene([
       ['mercy', "That's not— it's not seven.", { to: 'jody', shot: 'close' }],
-      ['jody', "It's seven.", { to: 'mercy' }],
+      ['jody', 'It is now.', { to: 'mercy' }],
     ]);
     AU.bell(0.8); AU.grind(true, 1); E.shake = 0.3;
     shiftRows(V3(s.x, 0, s.z), 300, 18);

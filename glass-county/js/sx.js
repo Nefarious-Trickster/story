@@ -8,7 +8,7 @@ import { G, fx, TARGETS, pan } from './combat.js';
 import { SKY } from './world.js';
 export { THREE, E, V3, C, AU, G, SKY, rand, clamp };
 
-export const CAST = {}; // name -> Actor
+export const CAST = {}; window.__CAST = CAST; // name -> Actor
 export function npc(key, spec, x, z, yaw = 0) { const a = new Actor({ name: key, ...spec }); a.setPos(x, z, yaw); CAST[key] = a; return a; }
 export function horse(o, x, z, yaw = 0) { const h = new Horse(o); h.setPos(x, z, yaw); h.onStep = (hh, v) => AU.hoof(v > 6 ? 1.1 : 0.7, hh.pos.distanceTo(E.camera.position), pan(hh.pos)); return h; }
 
