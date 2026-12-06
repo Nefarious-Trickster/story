@@ -213,7 +213,7 @@ function follow(a, back) {
   let k = TR.base, bd = 1e9; TR.pts.forEach((p, i) => { const d = a.dist(p); if (d < bd) { bd = d; k = TR.base + i; } });
   const f = E.add(dt => {
     if (E.camMode !== 'follow' || a.walking) return;
-    const last = TR.base + TR.pts.length - 1; if (k < TR.base) k = TR.base;
+    if (!TR.pts.length) return; const last = TR.base + TR.pts.length - 1; if (k < TR.base) k = TR.base; if (k > last) k = last;
     const tgt = TR.pts[k - TR.base]; const d = a.dist(tgt);
     const left = (last - k) * 0.8 + d;
     if (left <= back) { a.face(P.a.pos, 4, dt); const cr = P.crouch ? 'Crouch_Idle_Loop' : 'Idle_Loop'; a.playLower(cr, { fade: 0.3 }); a.playUpper(cr, { fade: 0.3 }); return; }
@@ -604,7 +604,7 @@ const SECTIONS = {
   async rows2(first) {
     const pr = CAST.pruitt, teo = CAST.teo, cal = CAST.cal; const fc = YARD.c;
     await C.fade(1, 0.01);
-    SKY.tod = 6.4; E.fireMul = 0.3; yardFire.position.set(fc.x, height(fc.x, fc.z), fc.z);
+    SKY.tod = 7.6; E.fireMul = 0.3; yardFire.position.set(fc.x, height(fc.x, fc.z), fc.z);
     if (!route(fc, NEST.c)) { shiftRows(fc, 150, 0.5); await E.until(() => !ROWS.moving, 5); } // if last night closed the way on, put it back (rare)
     nestShepherds();
     [P.a, pr, mercy, cal, teo].forEach(a => { a.root.visible = true; a.root.position.y = height(a.pos.x, a.pos.z); });
