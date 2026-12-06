@@ -91,7 +91,7 @@ const SECTIONS = {
   async rideOut(first) {
     if (first) { SKY.tod = 17.5; await placeRide(-332, -372, Math.PI * 0.86); }
     AU.setMood('ride');
-    C.hint('<b>W</b> ride &nbsp; <b>Shift</b> + <b>W</b> gallop<br><b>A</b>/<b>D</b> or the mouse to steer', 9);
+    C.hint('{fwd} ride &nbsp; {sprint} + {fwd} gallop<br>{left}/{right} or the mouse to steer', 9);
     C.obj('Ride to the Rows with Mercy');
     const route = [[-300, -470], [-262, -600], [-180, -690], [-128, -730]];
     // Mercy leads but waits for you
@@ -136,7 +136,7 @@ const SECTIONS = {
     if (first) { SKY.tod = 18.2; placeAtGate(); }
     AU.setMood('rows'); P.draw(false);
     C.obj('Find the fallen wall');
-    C.hint('<b>Shift</b> run &nbsp; <b>C</b> crouch &nbsp; <b>X</b> draw your revolver', 7);
+    C.hint('{sprint} run &nbsp; {crouch} crouch &nbsp; {holster} draw your revolver', 7);
     const follow = followPlayer(mercy, 2.2);
     E.fogMul = 1.4;
     await E.wait(6);
@@ -247,18 +247,18 @@ const SECTIONS = {
     [royce, ...scav].forEach(g => { g.frozen = false; g.alert = true; });
     const ally = new Ally(mercy, { acc: 0.45, dmg: 35 });
     C.obj('Survive');
-    C.hint('<b>RMB</b> aim &nbsp; <b>LMB</b> shoot &nbsp; <b>R</b> reload<br><b>Q</b> next to cover to take it', 9);
+    C.hint('{aim} aim &nbsp; {shoot} shoot &nbsp; {reload} reload<br>{cover} next to cover to take it', 9);
     let dlTaught = false, meleeTaught = false;
     const watch = E.add(() => {
       const rusher = scav[1];
-      if (!meleeTaught && rusher.alive && rusher.a.dist(P.a) < 6) { meleeTaught = true; C.hint('Up close: <b>V</b> to punch', 5); chatter([['mercy', "He's coming at you!"]]); }
+      if (!meleeTaught && rusher.alive && rusher.a.dist(P.a) < 6) { meleeTaught = true; C.hint('Up close: {melee} to punch', 5); chatter([['mercy', "He's coming at you!"]]); }
     });
     // Deadline tutorial after the first two go down
     await E.until(() => [royce, ...scav].filter(g => !g.alive).length >= 2 || !P.alive);
     if (!dlTaught) {
       dlTaught = true; P.dl.unlocked = true; P.dl.meter = 1;
       chatter([['mercy', 'Marsh, the— do your eye thing!']]);
-      C.hint('<b>Hold E</b> for Deadline: time slows.<br><b>Click</b> heads to mark them, let go of <b>E</b> to fire.', 11);
+      C.hint('Hold {deadline} for Deadline: time slows.<br>{mark} on heads to mark them, let go of {deadline} to fire.', 11);
     }
     await E.until(() => [royce, ...scav].every(g => !g.alive));
     E.remove(watch); ally.stop(); AU.setMood('none'); C.obj(null);

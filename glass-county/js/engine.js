@@ -64,31 +64,52 @@ addEventListener('resize', () => {
 // ---------- input ----------
 const input = { keys: {}, pressed: new Set(), mdx: 0, mdy: 0, lmb: false, rmb: false, locked: false, enabled: true, sens: 1 };
 const down = k => { if (!input.keys[k]) input.pressed.add(k); input.keys[k] = true; };
+export const keyOf = e => e.code && /^(Digit|Numpad)\d$/.test(e.code) ? e.code.slice(-1) : e.key.length === 1 ? e.key.toLowerCase() : e.key;
 addEventListener('keydown', e => {
-  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const k = keyOf(e);
   if (k === ' ' || k === 'Tab') e.preventDefault();
   down(k);
 });
-addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; input.keys[k] = false; });
+addEventListener('keyup', e => { input.keys[keyOf(e)] = false; });
 addEventListener('blur', () => { input.keys = {}; input.lmb = input.rmb = false; });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('contextmenu', e => e.preventDefault());
 let dragging = false;
+const MB = ['LMB', 'MMB', 'RMB', 'M4', 'M5'];
 canvas.addEventListener('mousedown', e => {
-  if (e.button === 0) { input.lmb = true; down('LMB'); }
-  if (e.button === 2) { input.rmb = true; down('RMB'); }
+  const k = MB[e.button]; if (k) down(k);
+  if (e.button === 0) input.lmb = true; if (e.button === 2) input.rmb = true;
+  if (e.button === 1 || e.button > 2) e.preventDefault();
   dragging = true;
   if (E.wantLock && !input.locked) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
 });
 addEventListener('mouseup', e => {
-  if (e.button === 0) { input.lmb = false; input.keys.LMB = false; }
-  if (e.button === 2) { input.rmb = false; input.keys.RMB = false; }
+  const k = MB[e.button]; if (k) input.keys[k] = false;
+  if (e.button === 0) input.lmb = false; if (e.button === 2) input.rmb = false;
   dragging = false;
 });
 addEventListener('mousemove', e => {
   if (input.locked || dragging || E.freeLook) { input.mdx += e.movementX; input.mdy += e.movementY; }
 });
 document.addEventListener('pointerlockchange', () => { input.locked = document.pointerLockElement === canvas; });
+
+// ---------- bindings ----------
+export const ACTIONS = [
+  ['fwd', 'Move forward', 'w'], ['back', 'Move back', 's'], ['left', 'Move left', 'a'], ['right', 'Move right', 'd'],
+  ['sprint', 'Run / gallop', 'Shift'], ['crouch', 'Crouch', 'c'], ['interact', 'Interact, mount', 'f'],
+  ['aim', 'Aim', 'RMB'], ['shoot', 'Shoot', 'LMB'], ['reload', 'Reload', 'r'], ['holster', 'Holster / draw', 'x'],
+  ['swap', 'Switch gun', '2'], ['melee', 'Punch', 'v'], ['cover', 'Take cover', 'q'], ['deadline', 'Deadline (hold)', 'e'],
+  ['mark', 'Mark target in Deadline', 'LMB'], ['whistle', 'Whistle for Dime', 'h'], ['skip', 'Skip a line', ' '],
+];
+const BKEY = 'gc_binds_v1';
+export const BIND = {};
+for (const [k, , d] of ACTIONS) BIND[k] = d;
+try { Object.assign(BIND, JSON.parse(localStorage.getItem(BKEY) || '{}')); } catch (_) {}
+export function saveBinds() { try { localStorage.setItem(BKEY, JSON.stringify(BIND)); } catch (_) {} }
+export function resetBinds() { for (const [k, , d] of ACTIONS) BIND[k] = d; saveBinds(); }
+const KN = { ' ': 'Space', LMB: 'Left click', RMB: 'Right click', MMB: 'Middle click', M4: 'Mouse 4', M5: 'Mouse 5', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Control: 'Ctrl' };
+export const keyName = k => KN[k] || (k && k.length === 1 ? k.toUpperCase() : k || '—');
+export const K = act => keyName(BIND[act]);
 
 // ---------- engine object ----------
 export const E = {
@@ -103,6 +124,8 @@ export const E = {
   remove(fn) { this.updaters.delete(fn); },
   slowmo(scale, dur) { this.slowScale = scale; this.slowT = dur; },
   wasPressed(k) { return input.pressed.has(k); },
+  held(act) { return !!input.keys[BIND[act]]; },
+  hit(act) { return input.pressed.has(BIND[act]); },
   flash(a = 0.6) { grade.uniforms.uFlash.value = Math.max(grade.uniforms.uFlash.value, a); },
   hurtFx(a = 0.7) { grade.uniforms.uRed.value = Math.max(grade.uniforms.uRed.value, a); },
 };

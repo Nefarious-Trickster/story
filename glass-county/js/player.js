@@ -50,10 +50,10 @@ export class Player {
   footUpdate(dt, play) {
     const I = E.input, a = this.a;
     let mx = 0, mz = 0;
-    if (play) { if (I.keys.w) mz += 1; if (I.keys.s) mz -= 1; if (I.keys.a) mx += 1; if (I.keys.d) mx -= 1; }
-    const aiming = play && this.armed && (I.rmb || this.dl.on) && this.canShoot;
-    if (play && E.wasPressed('c')) this.crouch = !this.crouch;
-    const run = play && I.keys.Shift && !aiming && this.canRun && mz > 0;
+    if (play) { if (E.held('fwd')) mz += 1; if (E.held('back')) mz -= 1; if (E.held('left')) mx += 1; if (E.held('right')) mx -= 1; }
+    const aiming = play && this.armed && (E.held('aim') || this.dl.on) && this.canShoot;
+    if (play && E.hit('crouch')) this.crouch = !this.crouch;
+    const run = play && E.held('sprint') && !aiming && this.canRun && mz > 0;
     if (run) this.crouch = false;
     const mag = Math.min(1, Math.hypot(mx, mz));
     const wantV = mag * (aiming ? 1.6 : this.crouch ? 1.4 : run ? 5.2 : 3.1) * (this.slow || 1);
@@ -99,14 +99,13 @@ export class Player {
     if (v > 0.3) { this.stepT += dt * v / (v > 4 ? 1.6 : 1.1); if (this.stepT > 0.5) { this.stepT = 0; AU.step(this.inRows() ? 'conc' : 'dirt', v > 4 ? 1.4 : 1); } }
     if (!play) return;
     // weapons
-    if (E.wasPressed('r')) this.reload();
-    if (E.wasPressed('1') && this.unlockedShotgun === false) {}
-    if (E.wasPressed('q')) this.toggleCover();
-    if (E.wasPressed('v') || (E.wasPressed('LMB') && !aiming && !this.armed)) this.melee();
-    if (this.armed && aiming && I.lmb && this.cool <= 0 && !this.dl.on) this.fire();
-    if (E.wasPressed('2') && this.hasShotgun) { this.weapon = this.weapon === 'revolver' ? 'shotgun' : 'revolver'; this.draw(true); C.toast(WEAP[this.weapon].name, 1.5); }
-    if (E.wasPressed('x') && this.canShoot) this.draw(!this.armed);
-    if (E.wasPressed('h') && this.horse) this.whistle();
+    if (E.hit('reload')) this.reload();
+    if (E.hit('cover')) this.toggleCover();
+    if (E.hit('melee') || (E.hit('shoot') && !aiming && !this.armed)) this.melee();
+    if (this.armed && aiming && E.held('shoot') && this.cool <= 0 && !this.dl.on) this.fire();
+    if (E.hit('swap') && this.hasShotgun) { this.weapon = this.weapon === 'revolver' ? 'shotgun' : 'revolver'; this.draw(true); C.toast(WEAP[this.weapon].name, 1.5); }
+    if (E.hit('holster') && this.canShoot) this.draw(!this.armed);
+    if (E.hit('whistle') && this.horse) this.whistle();
   }
   inRows() { const p = this.a.pos; return Math.max(Math.abs(p.x), Math.abs(p.z)) > 760; }
   // ---------- riding ----------
@@ -120,22 +119,22 @@ export class Player {
     const I = E.input, h = this.mounted;
     let want = 0, turn = 0;
     if (play && !this.autoRide) {
-      if (I.keys.w) want = I.keys.Shift ? 10.5 : 6.2; else if (I.keys.s) want = h.speed > 0.5 ? 0 : -1.2;
-      if (I.keys.a) turn += 1; if (I.keys.d) turn -= 1;
+      if (E.held('fwd')) want = E.held('sprint') ? 10.5 : 6.2; else if (E.held('back')) want = h.speed > 0.5 ? 0 : -1.2;
+      if (E.held('left')) turn += 1; if (E.held('right')) turn -= 1;
       // camera-relative steering: holding W turns the horse toward where the camera looks
-      if (I.keys.w && !I.keys.a && !I.keys.d && !I.rmb) turn = clamp(angDiff(h.yaw, this.camYaw) * 1.6, -1, 1);
-      if (E.wasPressed('f') && h.speed < 2) { this.dismount(); return; }
+      if (E.held('fwd') && !E.held('left') && !E.held('right') && !E.held('aim')) turn = clamp(angDiff(h.yaw, this.camYaw) * 1.6, -1, 1);
+      if (E.hit('interact') && h.speed < 2) { this.dismount(); return; }
     } else if (this.autoRide) { const r = this.autoRide(dt); want = r.speed; turn = r.turn; }
     const turnRate = turn * lerp(1.9, 0.9, clamp(h.speed / 10, 0, 1));
     h.turnRate = turnRate; h.drive(dt, want, turnRate);
-    const aiming = play && this.armed && I.rmb && this.canShoot;
+    const aiming = play && this.armed && E.held('aim') && this.canShoot;
     const a = this.a; a.aiming = aiming;
     if (aiming) { a.playUpper('Pistol_Aim_Neutral', { fade: 0.15 }); a.aimYaw = clamp(angDiff(h.yaw, this.camYaw), -1.6, 1.6); a.aimPitch = this.camPitch + 0.1; a.aimW = 1; }
     else { a.playUpper('Driving_Loop', { fade: 0.25 }); a.aimW = Math.max(0, a.aimW - dt * 5); }
     this.aimK += ((aiming ? 1 : 0) - this.aimK) * Math.min(1, dt * 10);
-    if (play && aiming && I.lmb && this.cool <= 0) this.fire();
-    if (play && E.wasPressed('r')) this.reload();
-    if (play && E.wasPressed('x') && this.canShoot) this.draw(!this.armed);
+    if (play && aiming && E.held('shoot') && this.cool <= 0) this.fire();
+    if (play && E.hit('reload')) this.reload();
+    if (play && E.hit('holster') && this.canShoot) this.draw(!this.armed);
   }
   whistle() { AU.whistle(); C.toast('You whistle for Dime.', 2); const h = this.horse; if (h && h.dist(this.a) > 6) h.called = this.a; }
   // ---------- camera ----------
@@ -209,18 +208,18 @@ export class Player {
     if (best) { this.cover = best; this.crouch = true; C.toast('In cover. Aim to pop up.', 2); }
   }
   leaveCover() { this.cover = null; this.crouch = false; }
-  inCover() { return this.cover && !(E.input.rmb && this.armed); }
+  inCover() { return this.cover && !(E.held('aim') && this.armed); }
   // ---------- Deadline ----------
   updateDeadline(dt, play) {
     const D = this.dl, I = E.input;
     if (!D.unlocked) return;
     if (!D.on) {
       D.meter = Math.min(1, D.meter + dt * 0.045 * (this.dlRecharge || 1));
-      if (play && this.armed && E.wasPressed('e') && D.meter > 0.25 && this.canShoot) { D.on = true; D.marks = []; E.slowScale = 0.18; E.slowT = 99; E.stillOn = true; AU.deadline(true); this.dlRelease = false; }
+      if (play && this.armed && E.hit('deadline') && D.meter > 0.25 && this.canShoot) { D.on = true; D.marks = []; E.slowScale = 0.18; E.slowT = 99; E.stillOn = true; AU.deadline(true); this.dlRelease = false; }
     } else {
       D.meter -= E.rdt * 0.16;
-      if (E.wasPressed('LMB') && D.marks.length < 6) { const t = this.pickTarget(); if (t) { D.marks.push(t); AU.mark(); fx.mark(t); } }
-      if (!I.keys.e || D.meter <= 0 || !play) this.endDeadline(play);
+      if (E.hit('mark') && D.marks.length < 6) { const t = this.pickTarget(); if (t) { D.marks.push(t); AU.mark(); fx.mark(t); } }
+      if (!E.held('deadline') || D.meter <= 0 || !play) this.endDeadline(play);
     }
   }
   pickTarget() {
@@ -260,8 +259,8 @@ export class Player {
     }
     if (!best && play && !this.mounted && this.horse && this.horse.dist(this.a) < 2.6 && this.canMount !== false) best = { label: 'Mount Dime', fn: () => this.mount(this.horse), r: 3, pos: this.horse.pos };
     this.near = best;
-    C.prompt(best ? `<b>F</b> ${best.label}` : null);
-    if (best && E.wasPressed('f')) { if (best.once) best.done = true; best.fn(); }
+    C.prompt(best ? `{interact} ${best.label}` : null);
+    if (best && E.hit('interact')) { if (best.once) best.done = true; best.fn(); }
   }
   addInteract(o) { this.interacts.push(o); return o; }
   clearInteracts() { this.interacts.length = 0; }

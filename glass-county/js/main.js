@@ -1,4 +1,4 @@
-import { THREE, E, start, V3 } from './engine.js';
+import { THREE, E, start, V3, ACTIONS, BIND, keyName, keyOf, saveBinds, resetBinds } from './engine.js';
 import { loadAll } from './assets.js';
 import { buildWorld, SPOTS } from './places.js';
 import { SKY, MAP } from './world.js';
@@ -48,14 +48,46 @@ start();
 })();
 
 // pause
+// controls / rebinding
+let waitAct = null, boundAt = 0;
+function drawKeys() {
+  const box = $('keys'); box.innerHTML = '';
+  const use = {}; for (const [k] of ACTIONS) if (k !== 'mark' && k !== 'skip') (use[BIND[k]] = use[BIND[k]] || []).push(k);
+  for (const [k, label] of ACTIONS) {
+    const d = document.createElement('div'); const b = document.createElement('b');
+    b.textContent = waitAct === k ? 'press…' : keyName(BIND[k]);
+    if (k !== 'mark' && k !== 'skip' && use[BIND[k]].length > 1) { b.className = 'dup'; d.title = 'Also used by another control'; }
+    d.appendChild(b); d.appendChild(document.createTextNode(' ' + label));
+    if (waitAct === k) d.className = 'wait';
+    d.onclick = e => { e.stopPropagation(); if (performance.now() - boundAt < 400) return; waitAct = k; drawKeys(); };
+    box.appendChild(d);
+  }
+  const m = document.createElement('div'); m.innerHTML = '<b>Mouse</b> look'; m.style.cursor = 'default'; box.appendChild(m);
+  const pz = document.createElement('div'); pz.innerHTML = '<b>Esc</b> pause'; pz.style.cursor = 'default'; box.appendChild(pz);
+}
+function bindTo(key) { if (!waitAct) return; BIND[waitAct] = key; saveBinds(); waitAct = null; boundAt = performance.now(); drawKeys(); }
+addEventListener('keydown', e => {
+  if (!waitAct) return; e.preventDefault(); e.stopImmediatePropagation();
+  if (e.key === 'Escape') { waitAct = null; drawKeys(); return; }
+  bindTo(keyOf(e));
+}, true);
+addEventListener('mousedown', e => {
+  if (!waitAct) return;
+  if (e.target.tagName === 'BUTTON') { waitAct = null; drawKeys(); return; }
+  const k = ['LMB', 'MMB', 'RMB', 'M4', 'M5'][e.button]; if (!k) return;
+  e.preventDefault(); e.stopImmediatePropagation(); bindTo(k);
+}, true);
+$('resetkeys').onclick = () => { resetBinds(); waitAct = null; drawKeys(); };
+drawKeys();
+
 function setPause(on) {
   if (E.camMode !== 'follow' && on && !E.paused) { /* allow pause in cutscenes too */ }
-  E.paused = on; $('pause').classList.toggle('on', on);
+  E.paused = on; $('pause').classList.toggle('on', on); waitAct = null; drawKeys();
   $('honor').textContent = STORY.honorLine ? STORY.honorLine() : '';
   if (on && document.pointerLockElement) document.exitPointerLock();
   if (!on && E.wantLock) { try { E.canvas.requestPointerLock(); } catch (_) {} }
 }
-addEventListener('keydown', e => { if ((e.key === 'Escape' || e.key === 'p') && $('menu').classList.contains('off')) setPause(!E.paused); });
+addEventListener('keydown', e => { if ((e.key === 'Escape' || (e.key === 'p' && !Object.values(BIND).includes('p'))) && $('menu').classList.contains('off')) setPause(!E.paused); });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && E.wantLock && !E.paused && !E.selfUnlock && $('menu').classList.contains('off') && !$('choices').classList.contains('on')) setPause(true); E.selfUnlock = false; });
 $('resume').onclick = () => setPause(false);
 $('restartch').onclick = () => { setPause(false); location.reload(); };

@@ -318,7 +318,7 @@ const SECTIONS = {
         ['pal', 'Hey. Hey, leave him alone.', { to: 'jody', shot: 'close' }],
       ]);
       await cutOut();
-      C.obj('Fists only'); C.hint('<b>V</b> or <b>click</b> to punch', 5);
+      C.obj('Fists only'); C.hint('{melee} or {shoot} to punch', 5);
       const ox = [wick, pal].map(a => ({ x: a.pos.x, z: a.pos.z, spec: a === wick ? { ...LOOK.townM(7), name: 'Dutch' } : { ...LOOK.townM(8), name: 'Hob' } }));
       wick.dispose(); pal.dispose();
       const brawl = ox.map((o, i) => { const g = new Gunman(o.spec, o.x, o.z, { unarmed: true, hp: i ? 55 : 40, dmg: 9 }); g.alert = true; return g; });
@@ -367,7 +367,7 @@ const SECTIONS = {
     const vp = V3(y.x + 62, 0, y.z - 46);
     const guards = yardGuards(false);
     const stopF = followMe(mercy, 2.6);
-    C.hint('You can whistle for Dime with <b>H</b>.', 5);
+    C.hint('You can whistle for Dime with {whistle}.', 5);
     const sd = TOWN.saloon.door; window.__via = [[TOWN.saloon.inside.x, TOWN.saloon.inside.z], [sd.x, sd.z], [sd.x, sd.z + Math.sign(sd.z - TOWN.saloon.z) * 6]]; // bot: out through the door first
     await goal(vp, 5, 'Look over the lift yard from the rise with Mercy'); window.__via = null;
     stopF();
@@ -535,7 +535,7 @@ const SECTIONS = {
     const guards = yardGuards(true);
     G.cover = yardCover();
     C.obj('Kill the yard lights at the generator (by the shack)');
-    C.hint('Through the gap in the north fence. Crouch with <b>C</b> to stay quiet.', 7);
+    C.hint('Through the gap in the north fence. Crouch with {crouch} to stay quiet.', 7);
     const gen = V3(y.shack.x - 3.6, 0, y.shack.z + 2);
     let lightsOut = false;
     P.addInteract({ pos: gen, r: 2.2, label: 'Pull the generator lead', once: true, fn: async () => {
@@ -642,7 +642,7 @@ const SECTIONS = {
     AU.setMood('combat');
     const dest = V3(-205, 0, 345); // the mesa's skirts: rough rock the bikes can't take
     C.obj('Lose the bikes: make for the mesa');
-    C.hint('Aim from the saddle with <b>RMB</b>. <b>Hold E</b> for Deadline.', 6);
+    C.hint('Aim from the saddle with {aim}. Hold {deadline} for Deadline.', 6);
     const stops = [rideAlong(mHorse, P, 1, 4), rideAlong(crew.pH, P, -1, 5), rideAlong(crew.cH, P, -2, 9), rideAlong(crew.eH, P, 2, 8)];
     const bikers = [];
     const spawn = (n, from) => { for (let i = 0; i < n; i++) { const b = new Biker(LOOK.enforcer(10 + bikers.length), from.x + rand(-8, 8), from.z + rand(-8, 8), Math.atan2(P.a.pos.x - from.x, P.a.pos.z - from.z), { hp: 55, acc: 0.2, dmg: 13, back: rand(5, 16), lane: (i % 2 ? 1 : -1) * rand(3, 10) }); bikers.push(b); } };

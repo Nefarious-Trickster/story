@@ -1,4 +1,5 @@
-import { THREE, E, V3, ease, clamp } from './engine.js';
+import { THREE, E, V3, ease, clamp, BIND, K } from './engine.js';
+const keys = h => h.replace(/\{(\w+)\}/g, (m, a) => a in BIND ? `<b>${K(a)}</b>` : m);
 import { AU } from './audio.js';
 import { ACTORS } from './actor.js';
 import { HORSES } from './horse.js';
@@ -18,8 +19,8 @@ export const C = {
   },
   hud(on) { $('hud').classList.toggle('on', on); },
   obj(t) { const o = $('obj'); if (!t) { o.classList.remove('on'); return; } o.textContent = t; o.classList.add('on'); C._obj = t; },
-  prompt(html) { const p = $('prompt'); if (!html) { p.classList.remove('on'); return; } p.innerHTML = html; p.classList.add('on'); },
-  hint(html, dur = 6) { const h = $('hint'); h.innerHTML = html; h.classList.add('on'); clearTimeout(this._ht); this._ht = setTimeout(() => h.classList.remove('on'), dur * 1000); },
+  prompt(html) { const p = $('prompt'); if (!html) { p.classList.remove('on'); return; } p.innerHTML = keys(html); p.classList.add('on'); },
+  hint(html, dur = 6) { const h = $('hint'); h.innerHTML = keys(html); h.classList.add('on'); clearTimeout(this._ht); this._ht = setTimeout(() => h.classList.remove('on'), dur * 1000); },
   toast(t, dur = 4) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(this._tt); this._tt = setTimeout(() => el.classList.remove('on'), dur * 1000); },
   // ----- dialogue -----
   // who: display name. o.a = speaking actor (looks at o.to, gestures). o.dur override. o.ambient = during gameplay (no skip, no wait unless o.wait)
@@ -30,7 +31,7 @@ export const C = {
     if (window.__onSay) await window.__onSay(who, text);
     const dur = o.dur ?? Math.max(1.6, text.split(/\s+/).length * 0.32 + 0.9);
     let t = 0, skip = false;
-    const f = E.add((dt, rdt) => { t += rdt; if (!o.ambient && t > 0.35 && (E.wasPressed('LMB') || E.wasPressed('Enter') || E.wasPressed('f') || E.wasPressed(' '))) skip = true; });
+    const f = E.add((dt, rdt) => { t += rdt; if (!o.ambient && t > 0.35 && (E.hit('skip') || E.hit('shoot') || E.hit('interact') || E.wasPressed('Enter'))) skip = true; });
     await E.until(() => skip || t >= dur);
     E.remove(f);
     if (o.a && o.gesture !== false && !o.a.ride && !o.a.busy) o.a.playUpper(o.a.layers.L.name, { fade: 0.4 });

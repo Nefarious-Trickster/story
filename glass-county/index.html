@@ -37,7 +37,7 @@ canvas{display:block}
 #loadtxt{font:12px system-ui;color:#888;margin-top:8px;letter-spacing:.1em}
 #pause{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:45}#pause.on{display:flex}
 #pause h2{font-weight:400;letter-spacing:.3em;margin:0 0 6px}#pause .honor{font:14px system-ui;color:#aaa;margin-bottom:24px}
-#pause .keys{font:13px/1.9 system-ui;color:#bbb;columns:2;column-gap:40px;margin:18px 0}#pause .keys b{display:inline-block;min-width:54px;color:#e8dcc8}
+#pause .keys{font:13px/1.9 system-ui;color:#bbb;columns:2;column-gap:40px;margin:18px 0}#pause .keys>div{cursor:pointer;padding:0 6px;border-radius:3px}#pause .keys>div:hover{background:rgba(200,154,98,.15)}#pause .keys>div.wait{background:rgba(200,154,98,.35)}#pause .keys b{display:inline-block;min-width:96px;color:#e8dcc8}#pause .keys b.dup{color:#f0a070}#pause .khelp{font:12px system-ui;color:#888;margin:-8px 0 14px}
 #pause button{font:16px Georgia,serif;color:#eee;background:none;border:1px solid rgba(200,154,98,.5);padding:9px 28px;margin:5px;cursor:pointer;min-width:220px}
 #err{position:fixed;left:8px;bottom:8px;font:11px monospace;color:#f88;max-width:60vw;white-space:pre-wrap;z-index:99}
 #dead{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(40,0,0,.45);z-index:44}#dead.on{display:flex}#dead .t{font-size:40px;letter-spacing:.2em;margin-bottom:20px}
@@ -51,8 +51,8 @@ canvas{display:block}
 <div id="choices"></div>
 <div id="dead"><div class="t">DEAD</div><button id="retry">Try again</button></div>
 <div id="pause"><h2>PAUSED</h2><div class="honor" id="honor"></div>
-<div class="keys"><div><b>WASD</b> move</div><div><b>Mouse</b> look</div><div><b>Shift</b> run / gallop</div><div><b>C</b> crouch</div><div><b>F</b> interact, mount</div><div><b>H</b> whistle for Dime</div><div><b>RMB</b> aim</div><div><b>LMB</b> shoot</div><div><b>R</b> reload</div><div><b>X</b> holster / draw</div><div><b>V</b> punch</div><div><b>Q</b> take cover</div><div><b>E</b> (hold) Deadline</div><div><b>Click</b> skip a line</div></div>
-<button id="resume">Resume</button><button id="restartch">Restart chapter</button></div>
+<div class="keys" id="keys"></div><div class="khelp" id="khelp">Click a control, then press the new key or mouse button. Esc cancels.</div>
+<button id="resume">Resume</button><button id="resetkeys">Reset controls</button><button id="restartch">Restart chapter</button></div>
 <div id="menu"><h1>GLASS COUNTY</h1><div class="tag">Every new moon, the lift comes down with supplies and three strangers who don't remember their names.</div>
 <button id="play" disabled>Loading…</button><button id="cont" style="display:none">Continue</button><div id="load"><div id="loadbar"></div></div><div id="loadtxt">LOADING</div></div>
 <div id="err"></div>

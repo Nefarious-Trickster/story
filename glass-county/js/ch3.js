@@ -704,7 +704,7 @@ async function hunt() {
   ]);
   await cutOut();
   P.draw(true);
-  C.obj('Get close and shoot one'); C.hint('Crouch with <b>C</b> so they don\'t spook. A head shot is cleanest.', 7);
+  C.obj('Get close and shoot one'); C.hint('Crouch with {crouch} so they don\'t spook. A head shot is cleanest.', 7);
   let killed = null; cows.forEach(s => s.onDie = x => { if (!killed) killed = x; });
   const t0 = E.time; let fledNote = false;
   await E.until(() => {
@@ -804,7 +804,7 @@ async function defend() {
   const over = overwatch(mercy, 0.45);
   fightBits.push(() => { allies.forEach(a => a.stop()); over(); });
   AU.setMood('combat');
-  C.obj('Hold the camp'); C.hint('Get to cover (<b>Q</b> near cover). <b>Hold E</b> for Deadline.', 7);
+  C.obj('Hold the camp'); C.hint('Get to cover ({cover} near cover). Hold {deadline} for Deadline.', 7);
   const foes = [];
   const gm = (i, x, z, o = {}) => { const g = new Gunman(LOOK.enforcer(i), x, z, { hp: 80, acc: 0.3, dmg: 15, gun: i % 3 === 0 ? 'AssaultRifle_1' : 'Pistol_1', ...o }); g.alert = true; g.anchor = V3(c.x - 14 + rand(-6, 6), 0, c.z - 14 + rand(-6, 6)); foes.push(g); return g; };
   const bk = (i, x, z) => { const b = new Biker(LOOK.enforcer(i), x, z, Math.atan2(c.x - x, c.z - z), { hp: 60, acc: 0.22, dmg: 13, back: rand(4, 12), lane: rand(-10, 10), speed: 11 }); b.target = { pos: P.a.pos, speed: 0, forward: () => P.a.forward() }; foes.push(b); return b; };

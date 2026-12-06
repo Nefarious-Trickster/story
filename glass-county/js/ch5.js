@@ -418,7 +418,7 @@ const SECTIONS = {
     C.shot({ from: V3(c.x + 4, height(c.x, c.z) + 1.6, c.z - 5), look: () => mercy.headPos(), dur: 5, fov: 38 });
     await C.fade(0, 1.4); await E.wait(2.4);
     await cutOut();
-    C.hint('You have until Sunday. Ask around. <b>F</b> to get on Dime.', 7);
+    C.hint('You have until Sunday. Ask around. {interact} to get on Dime.', 7);
     const LEADS = {
       teo: teoDrawing, gil: gilCamp, town: lowgate, mercy: mercySat, carbolic: giveCarbolic, pruitt: pruittSat,
     };
