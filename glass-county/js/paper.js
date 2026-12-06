@@ -27,7 +27,7 @@ export function drawPage(i) {
     for (const s of [-1, 1]) {
       const x0 = vx + s * 290; pencil(ctx, [[x0, 20], [vx + s * 26, vy - 46]]); pencil(ctx, [[x0, H - 20], [vx + s * 26, vy + 30]]); pencil(ctx, [[vx + s * 26, vy - 46], [vx + s * 26, vy + 30]]);
       for (let k = 1; k < 6; k++) { const t = k / 6; const x = x0 + (vx + s * 26 - x0) * t; pencil(ctx, [[x, 20 + (vy - 46 - 20) * t], [x, H - 20 + (vy + 30 - H + 20) * t]], 1.1, 0.5); }
-      pencil(ctx, [[x0, 60], [vx + s * 26, vy - 38]], 2.6, 0.6);
+      pencil(ctx, [[x0, H - 120], [vx + s * 26, vy + 14]], 2.8, 0.7); pencil(ctx, [[x0, H - 112], [vx + s * 26, vy + 16]], 1.2, 0.4); // a strip light along each wall, about head height
     }
     pencil(ctx, [[vx - 26, vy + 30], [vx + 26, vy + 30]]);
     for (let k = 0; k < 30; k++) { const x = vx - 280 + Math.random() * 560; pencil(ctx, [[x, H - 30 - Math.random() * 20], [x + 10, H - 26 - Math.random() * 20]], 0.8, 0.3); }
@@ -65,7 +65,7 @@ export function drawPage(i) {
 }
 export async function notebook(pages, lines) {
   let el = document.getElementById('notebook');
-  if (!el) { el = document.createElement('div'); el.id = 'notebook'; el.style.cssText = 'position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-1.5deg);width:min(62vw,680px);z-index:14;opacity:0;transition:opacity .4s;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:none;'; document.body.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'notebook'; el.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-1.5deg);width:min(50vw,600px);z-index:14;opacity:0;transition:opacity .4s;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:none;'; document.body.appendChild(el); }
   const show = i => { el.innerHTML = ''; const cv = drawPage(i); cv.style.cssText = 'width:100%;display:block;border-radius:3px'; el.appendChild(cv); };
   let cur = -1;
   for (const [pi, l] of lines) {

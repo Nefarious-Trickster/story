@@ -368,7 +368,8 @@ const SECTIONS = {
     const guards = yardGuards(false);
     const stopF = followMe(mercy, 2.6);
     C.hint('You can whistle for Dime with <b>H</b>.', 5);
-    await goal(vp, 5, 'Look over the lift yard from the rise with Mercy');
+    const sd = TOWN.saloon.door; window.__via = [[TOWN.saloon.inside.x, TOWN.saloon.inside.z], [sd.x, sd.z], [sd.x, sd.z + Math.sign(sd.z - TOWN.saloon.z) * 6]]; // bot: out through the door first
+    await goal(vp, 5, 'Look over the lift yard from the rise with Mercy'); window.__via = null;
     stopF();
     await cutIn();
     P.mounted && P.dismount();
