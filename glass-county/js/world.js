@@ -335,6 +335,16 @@ export function boxBlocks(a, b) {
   }
   return false;
 }
+// camera: how far along a-b before it enters a box flagged cam (tall buildings the camera mustn't pass into)
+export function boxClearFrac(a, b) {
+  const cb = BOXES.filter(B => B.cam && Math.hypot(B.x - a.x, B.z - a.z) < B.R + 12); if (!cb.length) return 1;
+  const d = a.distanceTo(b), n = Math.max(2, Math.ceil(d / 0.4));
+  for (let s = 1; s <= n; s++) {
+    const k = s / n, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k, y = a.y + (b.y - a.y) * k;
+    for (const B of cb) { const dx = x - B.x, dz = z - B.z; const lx = dx * B.c - dz * B.s, lz = dx * B.s + dz * B.c; if (Math.abs(lx) < B.hw + 0.35 && Math.abs(lz) < B.hd + 0.35 && y - height(B.x, B.z) < (B.top ?? 4.5)) return (s - 1) / n; }
+  }
+  return 1;
+}
 export function pushOut(p, rad) {
   for (const b of BOXES) {
     const dx = p.x - b.x, dz = p.z - b.z; if (dx * dx + dz * dz > (b.R + rad) * (b.R + rad)) continue;

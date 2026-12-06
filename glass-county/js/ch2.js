@@ -233,7 +233,7 @@ const SECTIONS = {
     const pat = [npc('pat0', LOOK.townM(5), sl.tables[1].x + 0.9, sl.tables[1].z, -Math.PI / 2), npc('pat1', LOOK.townM(6), sl.tables[3].x - 0.9, sl.tables[3].z, Math.PI / 2), npc('pat2', LOOK.townF(2), sl.tables[3].x, sl.tables[3].z + 0.9, Math.PI)];
     pat.forEach((a, i) => { a.play('Sitting_Idle_Loop'); a.root.position.y -= 0.02; });
     await goal(sl.door, 2.2, 'Find Ma Brandt at the Silver Spoke');
-    await E.until(() => sl.isInside(P.a.pos) && Math.abs(P.a.pos.z - sl.z) < sl.d / 2 - 2.5);
+    window.__goal = V3(sl.bar.x, 0, sl.bar.z); await E.until(() => sl.isInside(P.a.pos) && Math.abs(P.a.pos.z - sl.z) < sl.d / 2 - 2.5); window.__goal = null;
     stopF();
     await cutIn(); AU.setMood('camp');
     P.a.setPos(sl.bar.x, sl.bar.z - 0.6, Math.PI / 2); mercy.setPos(sl.bar.x - 0.1, sl.bar.z + 0.9, Math.PI / 2);
@@ -340,7 +340,7 @@ const SECTIONS = {
     const sl = TOWN.saloon; const ma = CAST.ma;
     const stop2 = followMe(mercy, 2.6);
     await goal(sl.door, 2.2, 'Take the money to Ma');
-    await E.until(() => sl.isInside(P.a.pos) && Math.abs(P.a.pos.z - sl.z) < sl.d / 2 - 2.5);
+    window.__goal = V3(sl.bar.x, 0, sl.bar.z); await E.until(() => sl.isInside(P.a.pos) && Math.abs(P.a.pos.z - sl.z) < sl.d / 2 - 2.5); window.__goal = null;
     stop2();
     await cutIn();
     P.a.setPos(sl.bar.x, sl.bar.z - 0.6, Math.PI / 2); mercy.setPos(sl.bar.x - 0.1, sl.bar.z + 0.9, Math.PI / 2); ma.setPos(sl.barTender.x, sl.barTender.z, -Math.PI / 2);

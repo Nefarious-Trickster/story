@@ -1,6 +1,6 @@
 import { THREE, E } from './engine.js';
 import { A, prop } from './assets.js';
-import { MAP, height, slope, COLLIDERS, pushOut, boxBlocks, buildTerrain, buildSky, scatter, buildRiver, triMat, rng, deadTree } from './world.js';
+import { MAP, height, slope, COLLIDERS, pushOut, boxBlocks, boxClearFrac, buildTerrain, buildSky, scatter, buildRiver, triMat, rng, deadTree } from './world.js';
 import { buildRows, wallPush, wallBlocks, wallClearFrac } from './rows.js';
 import { buildLowgate, townBlockers } from './lowgate.js';
 
@@ -13,7 +13,7 @@ export function buildWorld(onStep = () => {}) {
     height, slope,
     collide(p, r) { pushOut(p, r); wallPush(p, r); },
     blocks: (a, b) => wallBlocks(a, b) || boxBlocks(a, b),
-    camClear: (a, b) => wallClearFrac(a, b),
+    camClear: (a, b) => Math.min(wallClearFrac(a, b), boxClearFrac(a, b)),
     blockers: BLOCKERS,
   };
   const sky = buildSky(); onStep(0.2);
@@ -44,7 +44,7 @@ function tent(x, z, yaw, w = 3, l = 3.6, h = 2.1, color = 0xb8a888) {
   return g;
 }
 
-function fire(x, z, shadow = true) {
+export function fire(x, z, shadow = true) {
   const g = new THREE.Group();
   const stones = new THREE.MeshStandardMaterial({ color: 0x6a6460, roughness: 1, flatShading: true });
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), stones); s.position.set(Math.cos(a) * 0.55, 0.08, Math.sin(a) * 0.55); s.castShadow = true; g.add(s); }
@@ -65,7 +65,7 @@ function fire(x, z, shadow = true) {
   return g;
 }
 
-function lantern(x, y, z) {
+export function lantern(x, y, z) {
   const l = prop('wooden_lantern_01', 1); l.position.set(x, y, z); E.scene.add(l);
   const pl = new THREE.PointLight(0xffb060, 6, 10, 1.8); pl.position.set(x, y + 0.2, z); E.scene.add(pl); LIGHTS.push(pl);
   return l;

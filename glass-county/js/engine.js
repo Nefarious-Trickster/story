@@ -111,7 +111,7 @@ export const E = {
 const waiters = [];
 E.wait = (s) => new Promise(res => waiters.push({ t: s, res, real: false }));
 E.waitReal = (s) => new Promise(res => waiters.push({ t: s, res, real: true }));
-E.until = (fn) => new Promise(res => { const f = () => { if (fn()) { E.remove(f); res(); } }; E.add(f); });
+E.until = (fn, timeout = 0) => new Promise(res => { let t = 0; const f = (dt) => { t += dt || 0; if (fn() || (timeout && t >= timeout)) { E.remove(f); res(); } }; E.add(f); }); // optional timeout in game seconds
 
 const clock = new THREE.Clock();
 function loop() {

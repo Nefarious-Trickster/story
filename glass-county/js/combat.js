@@ -209,7 +209,7 @@ export class Shepherd {
       const d = Math.hypot(tp.x - this.pos.x, tp.z - this.pos.z);
       const want = Math.atan2(tp.x - this.pos.x, tp.z - this.pos.z);
       this.yaw += clamp(angDiff(this.yaw, want), -1, 1) * dt * 0.9;
-      this.want = d > (this.stopAt ?? 4) ? (this.chase ? 6.2 : 2.4) : 0;
+      this.want = d > (this.stopAt ?? 4) ? (this.chase ? (this.chaseSpeed ?? 6.2) : (this.walkSpeed ?? 2.4)) : 0;
     } else this.want = 0;
     this.speed += clamp(this.want - this.speed, -3 * dt, 2 * dt);
     const f = this.forward(); this.pos.x += f.x * this.speed * dt; this.pos.z += f.z * this.speed * dt;
@@ -246,7 +246,7 @@ export class Shepherd {
       const tp = this.target.pos.clone().add(V3(0, 1.5, 0)); const local = this.body.worldToLocal(tp.clone());
       this.headG.rotation.y = Math.atan2(local.x, local.z - 2.9); this.headG.rotation.x = -Math.atan2(local.y - 0.4, Math.hypot(local.x, local.z - 2.9));
     }
-    this.lensMat.color.setHSL(0.02, 1, 0.45 + 0.1 * Math.sin(E.time * (this.chase ? 14 : 3)));
+    this.lensMat.color.setHSL(0.02, 1, this.sleep ? 0.06 : 0.45 + 0.1 * Math.sin(E.time * (this.chase ? 14 : 3)));
   }
   // can the shepherd see p?
   sees(p) {

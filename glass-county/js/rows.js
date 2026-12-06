@@ -221,3 +221,62 @@ export function wallClearFrac(a, b) {
   for (let s = 1; s <= n; s++) { p.lerpVectors(a, b, s / n); if (p.y > WALL_H) continue; const q = p.clone(); if (wallPush(q, 0.25)) return (s - 1) / n; }
   return 1;
 }
+
+// ---------- editing and route-finding (Chapter IV) ----------
+// take a wall out of the maze for good (a fallen panel, a cleared yard)
+export function removeWall(w) {
+  if (w.gone) return; w.gone = true;
+  ROWS.grid.delete(`${w.alongX ? 'h' : 'v'}${Math.round(w.base.x)}_${Math.round(w.base.z)}`);
+  const i = ROWS.movers.indexOf(w); if (i >= 0) ROWS.movers.splice(i, 1); w.mover = null;
+  ROWS.mesh.setMatrixAt(w.idx, new THREE.Matrix4().makeScale(0, 0, 0)); ROWS.mesh.instanceMatrix.needsUpdate = true;
+}
+// remove every wall whose centre lies inside the rectangle
+export function clearRect(x0, z0, x1, z1) {
+  let n = 0;
+  for (const w of [...ROWS.grid.values(), ...ROWS.movers]) {
+    if (w.gone) continue;
+    const xs = [w.base.x, w.mover ? w.mover.to.x : w.base.x], zs = [w.base.z, w.mover ? w.mover.to.z : w.base.z];
+    if (xs.some((x, k) => x > x0 && x < x1 && zs[k] > z0 && zs[k] < z1)) { removeWall(w); n++; }
+  }
+  return n;
+}
+export function wallAt(x, z, alongX) { return ROWS.grid.get(`${alongX ? 'h' : 'v'}${Math.round(x)}_${Math.round(z)}`); }
+ROWS.solid = new Set(); // cells nothing can walk through (buildings set into the Rows)
+// shortest walkable path between two points through the maze as it stands right now.
+// Returns waypoints (cell centres at each turn), or null if the walls have closed it off.
+export function route(from, to, o = {}) {
+  const blocked = new Set();
+  for (const w of ROWS.grid.values()) if (!w.mover && !w.gone) blocked.add(`${w.alongX ? 'h' : 'v'}${Math.round(w.x)}_${Math.round(w.z)}`);
+  for (const w of ROWS.movers) {
+    const m = w.mover; const at = [];
+    if (m.t < 0.98 || m.goal < 0.5) at.push(m.from); if (m.t > 0.02 || m.goal > 0.5) at.push(m.to);
+    for (const p of at) blocked.add(`${w.alongX ? 'h' : 'v'}${Math.round(p.x)}_${Math.round(p.z)}`);
+  }
+  const [si, sj] = cellOf(from.x, from.z), [ti, tj] = cellOf(to.x, to.z);
+  const K = (i, j) => i * N + j; const prev = new Int32Array(N * N).fill(-1); prev[K(si, sj)] = K(si, sj);
+  const q = [[si, sj]]; let found = false;
+  const lim = o.box || [0, 0, N - 1, N - 1];
+  for (let h = 0; h < q.length; h++) {
+    const [i, j] = q[h]; if (i === ti && j === tj) { found = true; break; }
+    const steps = [
+      [i + 1, j, `v${Math.round(O + (i + 1) * CELL)}_${Math.round(cx(j))}`], [i - 1, j, `v${Math.round(O + i * CELL)}_${Math.round(cx(j))}`],
+      [i, j + 1, `h${Math.round(cx(i))}_${Math.round(O + (j + 1) * CELL)}`], [i, j - 1, `h${Math.round(cx(i))}_${Math.round(O + j * CELL)}`]];
+    for (const [a, b, key] of steps) {
+      if (a < lim[0] || b < lim[1] || a > lim[2] || b > lim[3] || prev[K(a, b)] >= 0 || blocked.has(key) || ROWS.solid.has(K(a, b))) continue;
+      prev[K(a, b)] = K(i, j); q.push([a, b]);
+    }
+  }
+  if (!found) return null;
+  const cells = []; let c = K(ti, tj); while (c !== K(si, sj)) { cells.push([Math.floor(c / N), c % N]); c = prev[c]; } cells.push([si, sj]); cells.reverse();
+  // keep the corners only
+  const out = [];
+  for (let n = 1; n < cells.length; n++) {
+    const last = n === cells.length - 1; const [a, b] = cells[n];
+    if (last) { out.push([to.x, to.z]); break; }
+    const [pa, pb] = cells[n - 1], [na, nb2] = cells[n + 1];
+    if (a - pa !== na - a || b - pb !== nb2 - b) out.push([cx(a), cx(b)]);
+  }
+  return out;
+}
+export const cellKey = (x, z) => { const [i, j] = cellOf(x, z); return i * N + j; };
+export { WALL_H };
