@@ -1133,7 +1133,7 @@ async function escape() {
     for (const s of [1, -1]) { const fx = alongX ? x + s * Cc : x, fz = alongX ? z : z + s * Cc; const ew = wallAt(fx, fz, alongX); if (ew && !ew.mover && !ew.gone) { slot = { fx, fz, x, z, alongX }; beyond = V3(cells[m + 1][0], 0, cells[m + 1][1]); break; } }
   }
   if (!slot) { slot = null; beyond = V3(back[back.length - 1][0], 0, back[back.length - 1][1]); }
-  const run = route(P.a.pos, beyond) || [[beyond.x, beyond.z]];
+  const run = [[-1050, -60], [-1036, -60], [-1020, -60], ...(route(V3(-1014, 0, -60), beyond) || [[beyond.x, beyond.z]]).map(q => q.slice())]; // out through the door first: the maze router can't see inside
   // the others are ahead of Jody, hauling Cal
   const ahead2 = [[-1036, -60], [-1020, -60], ...(route(V3(-1014, 0, -60), beyond) || [[beyond.x, beyond.z]]).map(q => q.slice())];
   const drag = (a, off, spd, anim) => { let i = 0; const f = E.add(dt => { if (E.camMode !== 'follow') return; const t = ahead2[i]; if (!t) { a.play(a === cal ? 'Crouch_Idle_Loop' : 'Idle_Loop', { fade: 0.2 }); E.remove(f); return; } const tv = V3(t[0] + off, 0, t[1] + off); if (a.dist(tv) < 1.2) { i++; return; } a.face(tv, 8, dt); a.playLower(anim, { speed: anim === 'Sprint_Loop' ? spd / 3.6 : 1.2 }); a.playUpper(anim, { speed: anim === 'Sprint_Loop' ? spd / 3.6 : 1.2 }); const fw = a.forward(); a.pos.x += fw.x * spd * dt; a.pos.z += fw.z * spd * dt; E.world.collide(a.pos, 0.3); a.pos.y = E.world.height(a.pos.x, a.pos.z); }); return () => E.remove(f); };
