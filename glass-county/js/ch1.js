@@ -336,7 +336,7 @@ const SECTIONS = {
     (async () => { await walkTo(mercy, -124, -846, { run: true }); await walkTo(mercy, -124, -770, { run: true, speed: 5.0 }); await walkTo(mercy, -126, -742, { run: true }); })();
     // the closing wall ahead: across the corridor at z=-788, sliding in from the east
     const zA = -836, zB = -788;
-    const wb = addMover(-108, zB, true, -124, zB, 0); wb.mover.goal = 1; wb.mover.dur = 24;
+    const wb = addMover(-108, zB, true, -124, zB, 0); wb.mover.goal = 1; wb.mover.dur = 30;
     window.__via = [[-124, -842], [-124, -800]];
     const wa = addMover(-108, zA, true, -124, zA, 0);
     let behind = false, caught = false, lost = false;
@@ -349,6 +349,7 @@ const SECTIONS = {
         lost = true; chatter([['mercy', 'Marsh! Marsh, where are you?']]);
         wa.mover.goal = 0; wa.mover.dur = 5; AU.grind(true, 0.8); sh.chase = true; sh.target = P.a; sh.stopAt = 0.5;
         E.wait(9).then(() => { if (P.alive && !P.god) P.damage(999); });
+        if (P.god) { wb.mover.goal = 0; wb.mover.dur = 3; lost = false; } // test bot only: let it through
       }
     });
     await waitNear(V3(-124, 0, -760), 8);

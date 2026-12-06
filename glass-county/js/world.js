@@ -25,6 +25,8 @@ export const MAP = {
   tower: { x: -640, z: 520 },
   river: x => 120 + 90 * Math.sin(x / 260) + 30 * Math.sin(x / 97),
   ford: { x: 250 },
+  camp2: { x: -30, z: 138, r: 34 }, // River Bend: where the crew moves after the raid on Breaker Canyon
+  stranger: { x: 195, z: 238 },
 };
 const MESAS = [
   { x: -300, z: -470, r: 70, h: 26 }, { x: 180, z: -160, r: 46, h: 34 }, { x: 236, z: -120, r: 34, h: 28 },
@@ -47,6 +49,12 @@ function baseH(x, z) {
   for (const [P, r, lvl] of [[MAP.lowgate, 150, 0.4], [MAP.tower, 70, 0.6]]) {
     const d = Math.hypot(x - P.x, z - P.z) / r + (fbm(x / 40, z / 40, 12, 2) - 0.5) * 0.12;
     h = lerp(h, lvl + fbm(x / 30, z / 30, 13, 2) * 0.5, sstep(1.0, 0.72, d));
+  }
+  // small camps keep the land's broad height but lose the bumps
+  for (const [P, r] of [[MAP.camp2, 60], [MAP.stranger, 26]]) {
+    const d = Math.hypot(x - P.x, z - P.z) / r; if (d > 1) continue;
+    const lvl = fbm(P.x / 420, P.z / 420, 1) * 16 - 8 + fbm(x / 30, z / 30, 14, 2) * 0.4;
+    h = lerp(h, lvl, sstep(1.0, 0.65, d));
   }
   // Breaker plateau (SE) with the canyon cut into it
   const c = MAP.camp; const pd = Math.hypot(x - c.x, z - c.z) / 300 + (fbm(x / 50, z / 50, 4, 3) - 0.5) * 0.2;
@@ -125,6 +133,7 @@ export const TRAILS = [
   [[250, 100], [80, 170], [-200, 230], [-420, 280], [-520, 300]],
   [[-120, -740], [-260, -600], [-330, -380]],
   [[-560, 312], [-580, 400], [-628, 480], [-640, 505]],
+  [[-42, 198], [-36, 170], [-30, 150]],
 ];
 export function pathAmt(x, z) {
   let a = 0; for (const t of TRAILS) { const [d] = polyDist(x, z, t); a = Math.max(a, sstep(7, 2.5, d + (vnoise(x / 6, z / 6, 11) - 0.5) * 3)); }
@@ -179,11 +188,12 @@ function keyAt(t) {
   return { sunC: col(1), sunI: lerp(a[2], b[2], k), sky: col(3), gnd: col(4), hemiI: lerp(a[5], b[5], k), hor: col(6), zen: col(7) };
 }
 function updateSky(S) {
-  const t = SKY.tod, K = keyAt(t);
+  const t = SKY.tod, tm = t < 13 ? Math.min(24, 26 - t) : t; // mornings reuse the evening keys, mirrored around 13:00
+  const K = keyAt(tm);
   // sun arc: sets in the west (-x) around 19:00
   const ang = (t - 13) / 12 * Math.PI; const el = Math.cos((t - 13) / 6.3 * Math.PI / 2) * 0.9;
   const sunDir = new THREE.Vector3(-Math.sin(ang) * 0.9, Math.max(el, -0.2), 0.35).normalize();
-  const night = sstep(18.9, 19.8, t); E.nightK = night;
+  const night = sstep(18.9, 19.8, tm); E.nightK = night;
   const moonDir = new THREE.Vector3(0.45, 0.55, 0.7).normalize();
   const lightDir = night > 0.5 ? moonDir : sunDir;
   const focus = E.focus || E.camera.position;
@@ -233,7 +243,7 @@ export { triMat };
 export function scatter() {
   const r = rng(7);
   const inBasin = (x, z, pad = 0) => Math.max(Math.abs(x), Math.abs(z)) < MAP.inner - 20 - pad;
-  const nearCamp = (x, z, d) => Math.hypot(x - MAP.camp.x, z - MAP.camp.z) < d || Math.hypot(x - MAP.lowgate.x, z - MAP.lowgate.z) < 150 || Math.hypot(x - MAP.tower.x, z - MAP.tower.z) < 75;
+  const nearCamp = (x, z, d) => Math.hypot(x - MAP.camp.x, z - MAP.camp.z) < d || Math.hypot(x - MAP.lowgate.x, z - MAP.lowgate.z) < 150 || Math.hypot(x - MAP.tower.x, z - MAP.tower.z) < 75 || Math.hypot(x - MAP.camp2.x, z - MAP.camp2.z) < 55 || Math.hypot(x - MAP.stranger.x, z - MAP.stranger.z) < 22;
   // boulders
   const rockM = triMat(A.tex.cliff_side_d, 1 / 4, 0xd8c8b8);
   const geos = [rockGeo(1), rockGeo(2), rockGeo(3), rockGeo(4)];
@@ -273,7 +283,7 @@ export function scatter() {
   const treeM = new THREE.MeshStandardMaterial({ color: 0x5a4a3c, roughness: 1 });
   for (let i = 0; i < 70; i++) {
     const x = (r() * 2 - 1) * MAP.inner, z = MAP.river(x) + (r() * 2 - 1) * 70;
-    if (!inBasin(x, z) || riverDepth(x, z) > 0.1 || pathAmt(x, z) > 0.1) continue;
+    if (!inBasin(x, z) || riverDepth(x, z) > 0.1 || pathAmt(x, z) > 0.1 || nearCamp(x, z, 60)) continue;
     const t = deadTree(r, treeM); t.position.set(x, height(x, z) - 0.2, z); t.rotation.y = r() * 6; t.scale.setScalar(0.8 + r() * 0.8); E.scene.add(t);
     COLLIDERS.push({ x, z, r: 0.6 });
   }

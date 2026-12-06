@@ -16,6 +16,8 @@ export const LOOK = {
     tint: { Body: 0x5a5650, Legs: 0x3e3a36, Feet: 0x4a3424, Body_Belt_1: 0x2a2018, Body_Belt_2: 0x2a2018, Arms_Bracer: 0x4a3a2a } },
   ma: { name: 'Ma Brandt', sex: 'Female', outfit: 'Peasant', hair: 'Hair_Buns', hairColor: 'white', skin: 'pale', height: 1.62, tint: { Body: 0x5a2a34, Arms: 0xd8ccb8, Legs: 0x2a2228 } },
   teo: { name: 'Teo', sex: 'Male', outfit: 'Peasant', hair: 'Hair_SimpleParted', hairColor: 'brown', skin: 'tan', height: 1.52, tint: { Body: 0xc8c4bc, Legs: 0x4a5a6a } },
+  gil: { name: 'Gil', sex: 'Male', outfit: 'Ranger', hide: ['Hood', 'Pauldron'], hair: 'Hair_SimpleParted', hairColor: 'blond', skin: 'light', height: 1.82,
+    tint: { Body: 0xd8d0c0, Arms: 0xe0d8c8, Legs: 0x3a4a5a, Feet: 0x6a4a2a, Body_Belt_1: 0x5a3a22, Body_Belt_2: 0x5a3a22, Arms_Bracer: 0x7a5a3a } },
   enforcer: i => ({ name: 'Enforcer', sex: i % 4 === 3 ? 'Female' : 'Male', outfit: 'Ranger', hide: ['Pauldron'], hair: ['Hair_Buzzed', 'Hair_SimpleParted'][i % 2], hairColor: ['black', 'brown', 'blond'][i % 3], skin: ['light', 'tan', 'brown', 'pale'][i % 4], height: 1.78 + (i % 3) * 0.04,
     tint: { Body: 0x3a3e46, Arms: 0x4a4e56, Legs: 0x26282c, Feet: 0x1e1e20, Head_Hood: 0x2c3038, Body_Belt_1: 0x1a1a1c, Body_Belt_2: 0x1a1a1c, Arms_Bracer: 0x2a2e34 } }),
   townM: i => ({ name: 'Townsman', sex: 'Male', outfit: i % 3 ? 'Peasant' : 'Ranger', hide: ['Hood', 'Pauldron'], hair: ['Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Beard', 'Hair_Long'][i % 4], hairColor: ['black', 'brown', 'grey', 'dirty', 'blond'][i % 5], skin: ['light', 'tan', 'pale', 'brown', 'dark'][i % 5], height: 1.7 + (i % 4) * 0.04,

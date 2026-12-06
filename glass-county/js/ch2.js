@@ -722,12 +722,9 @@ const SECTIONS = {
     await C.fade(1, 2.5);
     AU.setMood('none');
     await C.card('', 'END OF CHAPTER II', '', 4);
-    SAVE.set({ chapter: 2, cp2: 0 });
-    await C.fade(0, 0.1); C.letterbox(false);
-    document.getElementById('menu').classList.remove('off');
-    document.querySelector('#menu .tag').textContent = 'Chapter III is being built. Thanks for playing this far.';
-    document.getElementById('play').textContent = 'Start over'; document.getElementById('cont').style.display = 'none';
-    await new Promise(() => {});
+    await E.waitReal(1.0);
+    SAVE.set({ chapter: 2, cp2: 0, cp3: 0 });
+    for (const k of ['cal', 'ezra']) CAST[k].root.visible = true;
   },
 };
 

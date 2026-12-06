@@ -12,7 +12,7 @@ export const STORY = {
   honorLine() { const h = this.honor; return h > 4 ? 'People in the Basin speak well of you.' : h > 1 ? 'You have a decent name.' : h < -3 ? 'People keep their distance.' : h < 0 ? 'Some people have doubts about you.' : 'Nobody has made up their mind about you yet.'; },
   async run(ch = 0) {
     const s = SAVE.get(); this.honor = s.honor || 0; this.flags = s.flags || {};
-    const CH = [() => import('./ch1.js'), () => import('./ch2.js')];
+    const CH = [() => import('./ch1.js'), () => import('./ch2.js'), () => import('./ch3.js')];
     for (let i = ch; i < CH.length; i++) { SAVE.set({ chapter: i }); const m = await CH[i](); await m.default(this); SAVE.set({ chapter: i + 1, honor: this.honor, flags: this.flags }); }
   },
 };

@@ -20,7 +20,7 @@ export function buildWorld(onStep = () => {}) {
   buildTerrain(); onStep(0.45);
   buildRiver(); scatter(); onStep(0.6);
   buildRows(); onStep(0.8);
-  buildCamp(); buildSalvage(); buildTower(); buildLookout(); buildLowgate(); BLOCKERS.push(...townBlockers()); onStep(1);
+  buildCamp(); buildSalvage(); buildTower(); buildLookout(); buildLowgate(); BLOCKERS.push(...townBlockers()); buildCamp2(); buildStranger(); onStep(1);
   E.world.sky = sky;
   return E.world;
 }
@@ -44,7 +44,7 @@ function tent(x, z, yaw, w = 3, l = 3.6, h = 2.1, color = 0xb8a888) {
   return g;
 }
 
-function fire(x, z) {
+function fire(x, z, shadow = true) {
   const g = new THREE.Group();
   const stones = new THREE.MeshStandardMaterial({ color: 0x6a6460, roughness: 1, flatShading: true });
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), stones); s.position.set(Math.cos(a) * 0.55, 0.08, Math.sin(a) * 0.55); s.castShadow = true; g.add(s); }
@@ -54,7 +54,7 @@ function fire(x, z) {
   const fm = new THREE.MeshBasicMaterial({ color: 0xff9a40, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   const flames = [];
   for (let i = 0; i < 5; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.8, 6, 1, true), fm.clone()); f.position.y = 0.45; g.add(f); flames.push(f); }
-  const light = new THREE.PointLight(0xff8a3a, 30, 22, 1.6); light.position.y = 0.9; light.castShadow = true; light.shadow.mapSize.set(512, 512); light.shadow.bias = -0.002; g.add(light);
+  const light = new THREE.PointLight(0xff8a3a, 30, 22, 1.6); light.position.y = 0.9; light.castShadow = shadow; light.shadow.mapSize.set(512, 512); light.shadow.bias = -0.002; g.add(light);
   LIGHTS.push(light);
   E.add(() => {
     const t = E.time;
@@ -81,8 +81,8 @@ function wagon(x, z, yaw) {
     for (let k = 0; k < 6; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, r * 2, 0.03), wheelM); sp.rotation.x = k * Math.PI / 6; sp.position.copy(w.position); g.add(sp); }
   }
   // canvas cover hoops
-  const cover = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 3.2, 14, 1, true, -Math.PI / 2, Math.PI), canvasM(0xc8bca0));
-  cover.rotation.x = Math.PI / 2; cover.rotation.y = 0; cover.position.y = 1.5; cover.rotation.z = Math.PI / 2; g.add(cover);
+  const cg = new THREE.CylinderGeometry(0.86, 0.86, 3.2, 14, 1, true, -Math.PI / 2, Math.PI); cg.rotateX(-Math.PI / 2); // a half hoop over the bed, along its length
+  const cover = new THREE.Mesh(cg, canvasM(0xc8bca0)); cover.position.y = 1.3; g.add(cover);
   const tong = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2), wheelM); tong.position.set(0, 0.6, 2.6); tong.rotation.x = 0.25; g.add(tong);
   g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
   place(g, x, z, yaw); COLLIDERS.push({ x, z, r: 1.6 }, { x: x + Math.sin(yaw) * 1.4, z: z + Math.cos(yaw) * 1.4, r: 1.0 }, { x: x - Math.sin(yaw) * 1.4, z: z - Math.cos(yaw) * 1.4, r: 1.0 });
@@ -134,7 +134,7 @@ function buildCamp() {
   P('wooden_picnic_table', c.x - 1.5, c.z + 13.5, 0.2, 1, 1.4);
   lantern(c.x - 1.2, height(c.x - 1.2, c.z + 13.5) + 0.78, c.z + 13.4);
   // Hettie's workshop (east side)
-  shack(c.x + 22, c.z + 8, -1.6);
+  SPOTS.workshopG = shack(c.x + 22, c.z + 8, -1.6);
   SPOTS.workshop = new THREE.Vector3(c.x + 19.5, 0, c.z + 8);
   P('portable_generator', c.x + 24, c.z + 12, -1.2, 1, 0.7); P('metal_toolbox', c.x + 23.2, c.z + 6.6, -1.6, 1);
   P('portable_searchlight', c.x + 20, c.z + 4.5, 2.4, 1, 0.5); P('metal_jerrycan', c.x + 24.5, c.z + 3.5, 0.3, 1);
@@ -212,4 +212,39 @@ function buildTower() { // the lift tower ("the Chute"), visible across the Basi
 }
 function buildLookout() {
   SPOTS.start = new THREE.Vector3(MAP.lookout.x + 60, 0, MAP.lookout.z - 96);
+}
+
+// River Bend: the crew's second camp. Built hidden; Chapter III shows it when they arrive.
+export const CAMP2 = { g: null, fire: null };
+function buildCamp2() {
+  const c = MAP.camp2; const g = new THREE.Group(); E.scene.add(g); CAMP2.g = g;
+  const addTo = o => { E.scene.remove(o); g.add(o); return o; };
+  const f = addTo(fire(c.x, c.z, false)); CAMP2.fire = f;
+  SPOTS.c2Fire = new THREE.Vector3(c.x, 0, c.z);
+  SPOTS.c2Tents = [];
+  [[-12, -8, 0.4, 0xb8a888], [-3, -13, 0.0, 0xa89878], [8, -11, -0.4, 0xc0b090]].forEach(([dx, dz, yaw, col]) => { const t = addTo(tent(c.x + dx, c.z + dz, yaw + Math.PI, 3, 3.6, 2.1, col)); SPOTS.c2Tents.push(t.position.clone()); });
+  addTo(wagon(c.x - 10, c.z + 8, 0.9)); SPOTS.c2Wagon = new THREE.Vector3(c.x - 10, 0, c.z + 8);
+  addTo(hitch(c.x + 14, c.z + 2, 1.7)); SPOTS.c2Hitch = new THREE.Vector3(c.x + 12.6, 0, c.z + 2.2);
+  for (const [n, dx, dz, yaw] of [['wooden_crate_01', -7, 10.5, 0.3], ['old_military_crate', -6, 6.5, 1.2], ['wooden_barrels_01', 4, 9, 0.4], ['metal_toolbox', 6, 7, 2.1], ['wooden_bucket_01', 2.4, -1.8, 0]]) {
+    const o = prop(n, 1); o.position.set(c.x + dx, height(c.x + dx, c.z + dz), c.z + dz); o.rotation.y = yaw; g.add(o);
+  }
+  // logs to sit on
+  const logM = new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: 1 }); SPOTS.c2Seats = [];
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.6, x = c.x + Math.cos(a) * 2.8, z = c.z + Math.sin(a) * 2.8; const l = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 1.5, 8), logM); l.rotation.z = Math.PI / 2; l.rotation.y = -a + Math.PI / 2; l.position.set(x, height(x, z) + 0.22, z); l.castShadow = true; g.add(l); SPOTS.c2Seats.push({ x, z, yaw: Math.atan2(c.x - x, c.z - z) }); }
+  g.visible = false;
+}
+// a stranger's camp down by the river: small tent, fire, a line in the water
+function buildStranger() {
+  const s = MAP.stranger; const g = new THREE.Group(); E.scene.add(g); SPOTS.strangerG = g;
+  const addTo = o => { E.scene.remove(o); g.add(o); return o; };
+  addTo(fire(s.x, s.z, false));
+  addTo(tent(s.x - 4, s.z + 3, 2.6, 2.4, 3, 1.7, 0x6a7a6a));
+  const st = prop('folding_wooden_stool', 1); const sx = s.x + 1.2, sz = s.z - 6; st.position.set(sx, height(sx, sz), sz); g.add(st); SPOTS.strangerSeat = new THREE.Vector3(sx, 0, sz);
+  const pot = prop('pot_enamel_01', 1); pot.position.set(s.x + 0.6, height(s.x + 0.6, s.z) + 0.05, s.z + 0.5); g.add(pot);
+  // the rod: a long thin pole out over the water with a line hanging off it
+  const rodM = new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.8 });
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 3.2, 6), rodM); rod.position.set(sx + 0.6, height(sx, sz) + 1.1, sz - 1.3); rod.rotation.x = -1.05; g.add(rod);
+  const tip = new THREE.Vector3(sx + 0.6, height(sx, sz) + 1.95, sz - 2.75); const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([tip, new THREE.Vector3(tip.x, height(tip.x, tip.z - 1) - 0.2, tip.z - 1)]), new THREE.LineBasicMaterial({ color: 0xd0d0c8 })); g.add(line);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.visible = false;
 }
