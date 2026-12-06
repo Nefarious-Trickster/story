@@ -98,7 +98,7 @@ export const C = {
   },
   // two-shot over the shoulder of a onto b
   ots(a, b, o = {}) {
-    const side = o.side ?? 1, dist = o.dist ?? 2.4, h = o.h ?? 2.3;
+    const side = (o.side ?? 1) * 1.45, dist = o.dist ?? 3.1, h = o.h ?? 2.45;
     const pa = a.pos, pb = b.pos; const dir = V3(pb.x - pa.x, 0, pb.z - pa.z).normalize(); const right = V3(dir.z, 0, -dir.x);
     const look = pb.clone().add(V3(0, (o.lookH ?? 1.9) * (b.root.scale.y || 1), 0));
     let pos = null;

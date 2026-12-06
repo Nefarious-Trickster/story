@@ -22,7 +22,7 @@ export const AU = {
     this.noiseBuf = (() => { const b = C.createBuffer(1, C.sampleRate * 2, C.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
     this.ready = true;
     this.startWind();
-    this.nextT = C.currentTime + 0.1; this.step = 0;
+    this.nextT = C.currentTime + 0.1; this.stepN = 0;
     setInterval(() => this.tick(), 60);
   },
   impulse(sec, decay) {
@@ -104,7 +104,7 @@ export const AU = {
     const C = this.ctx, t = C.currentTime;
     this.music.gain.cancelScheduledValues(t); this.music.gain.setValueAtTime(this.music.gain.value, t); this.music.gain.linearRampToValueAtTime(0.0001, t + 0.9);
     setTimeout(() => {
-      this.mood = m; this.step = 0; this.nextT = this.ctx.currentTime + 0.05;
+      this.mood = m; this.stepN = 0; this.nextT = this.ctx.currentTime + 0.05;
       const t2 = this.ctx.currentTime; this.music.gain.cancelScheduledValues(t2); this.music.gain.setValueAtTime(0.0001, t2); this.music.gain.linearRampToValueAtTime(this.vol.music, t2 + 1.2);
     }, 950);
     this.mood = '_switch';
@@ -112,7 +112,7 @@ export const AU = {
   tick() {
     if (!this.ready || this.mood === '_switch') return;
     const C = this.ctx; const M = this.moods[this.mood]; if (!M) return;
-    while (this.nextT < C.currentTime + 0.3) { M.call(this, this.step, this.nextT); this.nextT += M.sd || 0.25; this.step++; }
+    while (this.nextT < C.currentTime + 0.3) { M.call(this, this.stepN, this.nextT); this.nextT += M.sd || 0.25; this.stepN++; }
   },
   moods: {
     none() { },

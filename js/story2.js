@@ -81,7 +81,7 @@ async function ride() {
     // camera
     const back = V3(-Math.sin(yaw), 0, -Math.cos(yaw)), right = V3(Math.cos(yaw), 0, -Math.sin(yaw));
     const side = Math.sin(E.time * 0.11) > 0.6;
-    const want = side ? P.a.pos.clone().addScaledVector(right, -6).addScaledVector(back, -2).add(V3(0, 0.4, 0)) : P.a.pos.clone().addScaledVector(back, 7).addScaledVector(right, 1.6).add(V3(0, 2.4, 0));
+    const want = side ? P.a.pos.clone().addScaledVector(right, -4.2).addScaledVector(back, -2.2).add(V3(0, 0.3, 0)) : P.a.pos.clone().addScaledVector(back, 7).addScaledVector(right, 1.6).add(V3(0, 2.4, 0));
     camP.lerp(want, Math.min(1, rdt * 2.5)); if (camP.distanceTo(want) > 30) camP.copy(want);
     camL.lerp(P.a.pos.clone().addScaledVector(back, side ? 0 : -9).add(V3(0, 0.8, 0)), Math.min(1, rdt * 4));
     if (E.camMode === 'cine' && !C._busy) { E.camera.position.copy(camP); camP.y = Math.max(camP.y, w.h(camP.x, camP.z) + 0.6); E.camera.lookAt(camL); }
