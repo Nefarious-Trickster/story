@@ -7,20 +7,7 @@ import { Gunman, Shepherd, fx, TARGETS } from './combat.js';
 import { shiftRows, addMover, setBeacons, ROWS } from './rows.js';
 import { SAVE } from './story.js';
 
-// ---------- cast ----------
-const LOOK = {
-  mercy: { name: 'Mercy', sex: 'Female', outfit: 'Ranger', hide: ['Pauldron', 'Hood'], hair: 'Hair_Long', hairColor: 'black', skin: 'tan', height: 1.76,
-    tint: { Body: 0x9a9a88, Arms: 0xb8b0a0, Legs: 0x6a6258, Feet: 0x8a6a4a, Body_Belt_1: 0x7a5a3a, Body_Belt_2: 0x7a5a3a, Arms_Bracer: 0x8a6a4a } },
-  hettie: { name: 'Hettie', sex: 'Female', outfit: 'Peasant', hair: 'Hair_Buns', hairColor: 'grey', skin: 'brown', height: 1.68, tint: { Body: 0x8a9aa8, Arms: 0xc8b8a0, Legs: 0x5a5450 } },
-  cal: { name: 'Cal', sex: 'Male', outfit: 'Peasant', hair: 'Hair_Buzzed', hairColor: 'black', skin: 'tan', height: 1.8, tint: { Body: 0xc8a888, Arms: 0xd8c8b0, Legs: 0x6a7080 } },
-  pruitt: { name: 'Pruitt', sex: 'Male', outfit: 'Ranger', hide: ['Hood', 'Pauldron'], hair: ['Hair_SimpleParted', 'Hair_Beard'], hairColor: 'grey', skin: 'light', height: 1.84,
-    tint: { Body: 0x8a7a6a, Arms: 0xa89880, Legs: 0x4a4440, Feet: 0x5a3a24, Body_Belt_1: 0x3a2a1c, Body_Belt_2: 0x3a2a1c } },
-  ezra: { name: 'Ezra', sex: 'Male', outfit: 'Peasant', hair: ['Hair_Long', 'Hair_Beard'], hairColor: 'brown', skin: 'pale', height: 1.86, tint: { Body: 0x9a8070, Legs: 0x4a4a52 } },
-  lou: { name: 'Lou', sex: 'Male', outfit: 'Peasant', hair: 'Hair_Beard', hairColor: 'white', skin: 'dark', height: 1.7, tint: { Body: 0xb8b0a0, Legs: 0x5a5048 } },
-  royce: { name: 'Royce', sex: 'Male', outfit: 'Ranger', hide: ['Pauldron'], hair: 'Hair_Beard', hairColor: 'auburn', skin: 'light', height: 1.85, tint: { Body: 0x6a5a4a, Arms: 0x7a6a5a, Legs: 0x3a3a36, Head_Hood: 0x4a4038 } },
-  scav: i => ({ name: 'Scav', sex: 'Male', outfit: i % 2 ? 'Peasant' : 'Ranger', hide: i % 3 ? ['Pauldron', 'Hood'] : ['Pauldron'], hair: ['Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Long'][i % 3], hairColor: ['dirty', 'black', 'brown'][i % 3], skin: ['light', 'tan', 'pale', 'brown'][i % 4], height: 1.76 + (i % 3) * 0.05,
-    tint: { Body: [0x6a5a48, 0x5a5048, 0x7a6450][i % 3], Arms: 0x8a7a68, Legs: 0x3a3632, Head_Hood: 0x4a4038 } }),
-};
+import { LOOK } from './looks.js';
 
 const CPS = ['opening', 'rideOut', 'corridor', 'salvage', 'fight', 'bell', 'rideHome', 'camp', 'dinner', 'night'];
 let S, P, dime, mercy, mHorse;
@@ -34,7 +21,7 @@ export default async function chapter1(story) {
   // resuming mid-chapter: the menu leaves the screen black, and only the opening fades itself in
   if (cp > 0) setTimeout(() => C.fade(0, 1.4), 300);
   for (let i = cp; i < CPS.length; i++) {
-    SAVE.set({ cp1: i });
+    S.checkpoint('cp1', i);
     await SECTIONS[CPS[i]](i === cp);
   }
   SAVE.set({ cp1: 0 });
@@ -349,8 +336,8 @@ const SECTIONS = {
     (async () => { await walkTo(mercy, -124, -846, { run: true }); await walkTo(mercy, -124, -770, { run: true, speed: 5.0 }); await walkTo(mercy, -126, -742, { run: true }); })();
     // the closing wall ahead: across the corridor at z=-788, sliding in from the east
     const zA = -836, zB = -788;
-    const wb = addMover(-108, zB, true, -124, zB, 0); wb.mover.goal = 1; wb.mover.dur = 19;
-    window.__via = [[-124, -842]];
+    const wb = addMover(-108, zB, true, -124, zB, 0); wb.mover.goal = 1; wb.mover.dur = 24;
+    window.__via = [[-124, -842], [-124, -800]];
     const wa = addMover(-108, zA, true, -124, zA, 0);
     let behind = false, caught = false, lost = false;
     const chase = E.add(() => {
@@ -526,13 +513,8 @@ const SECTIONS = {
     await C.fade(1, 2.5);
     AU.setMood('none');
     await C.card('', 'END OF CHAPTER I', '', 4);
-    SAVE.set({ chapter: 1, cp1: 0 });
-    await C.fade(0, 0.1);
-    C.letterbox(false);
-    document.getElementById('menu').classList.remove('off');
-    document.querySelector('#menu .tag').textContent = 'Chapter II is being built. Thanks for playing this far.';
-    document.getElementById('play').textContent = 'Play Chapter I again'; document.getElementById('cont').style.display = 'none';
-    await new Promise(() => {});
+    await E.waitReal(1.0);
+    SAVE.set({ chapter: 1, cp1: 0, cp2: 0 });
   },
 };
 

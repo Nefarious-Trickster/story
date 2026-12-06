@@ -81,10 +81,10 @@ export { pan };
 // Behaviour: pick a cover point near their anchor that sees the player, shoot in bursts, sometimes push.
 export class Gunman {
   constructor(spec, x, z, o = {}) {
-    this.a = new Actor({ ...spec, hp: o.hp ?? 70 }); this.a.setPos(x, z, o.yaw ?? 0); this.a.hold(o.gun || 'Revolver_3');
+    this.a = new Actor({ ...spec, hp: o.hp ?? 70 }); this.a.setPos(x, z, o.yaw ?? 0); this.unarmed = !!o.unarmed; if (!this.unarmed) this.a.hold(o.gun || 'Revolver_3');
     this.hp = o.hp ?? 70; this.alive = true; this.radius = 0.38; this.height = 1.8;
     this.anchor = V3(x, 0, z); this.state = 'idle'; this.t = rand(0.5, 2); this.burst = 0; this.acc = o.acc ?? 0.32; this.dmg = o.dmg ?? 16;
-    this.cover = null; this.rusher = !!o.rusher; this.speed = 0; this.alert = false; this.name = spec.name || 'Scav';
+    this.cover = null; this.rusher = !!o.rusher || !!o.unarmed; this.speed = 0; this.alert = false; this.name = spec.name || 'Scav';
     TARGETS.add(this); G.enemies.add(this);
     this._u = E.add(dt => this.update(dt));
   }
@@ -118,13 +118,14 @@ export class Gunman {
       if (gd > stop) { moving = true; const spd = this.rusher ? 4.2 : 3.4; this.a.face(goal, 8, dt); const f = this.a.forward(); this.pos.x += f.x * spd * dt; this.pos.z += f.z * spd * dt; E.world.collide(this.pos, 0.34); this.pos.y = E.world.height(this.pos.x, this.pos.z); this.speed = spd; }
       else this.speed = 0;
     }
-    if (moving) { this.a.playLower(this.speed > 3.6 ? 'Sprint_Loop' : 'Jog_Fwd_Loop', { speed: this.speed / 3 }); this.a.playUpper(sees ? 'Pistol_Aim_Neutral' : 'Jog_Fwd_Loop'); }
+    if (moving) { this.a.playLower(this.speed > 3.6 ? 'Sprint_Loop' : 'Jog_Fwd_Loop', { speed: this.speed / 3 }); this.a.playUpper(sees && !this.unarmed ? 'Pistol_Aim_Neutral' : 'Jog_Fwd_Loop'); }
     else {
       this.a.face(pp, 6, dt);
       const peek = this.cover && (this.t % 3) > 1.4; // pop up to shoot, duck down
       this.a.playLower(this.cover && !peek ? 'Crouch_Idle_Loop' : 'Pistol_Idle_Loop');
       this.a.playUpper(this.cover && !peek ? 'Crouch_Idle_Loop' : 'Pistol_Aim_Neutral');
-      if ((!this.cover || peek) && sees) this.tryShoot(dt, pp, d);
+      if ((!this.cover || peek) && sees && !this.unarmed) this.tryShoot(dt, pp, d);
+      if (this.unarmed) { this.a.playLower('Idle_Loop'); this.a.playUpper('Idle_Loop'); }
     }
     if (this.rusher && d < 1.6) this.tryHit(dt);
   }

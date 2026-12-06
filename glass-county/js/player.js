@@ -10,6 +10,7 @@ const WEAP = {
   shotgun: { name: 'Sawed-off', model: 'Shotgun_SawedOff', mag: 2, dmg: 16, pellets: 8, spread: 0.07, rate: 0.6, reload: 2.4, kind: 'shotgun', range: 22 },
 };
 
+const _ray = new THREE.Raycaster();
 export class Player {
   constructor() {
     this.a = new Actor({ name: 'Jody', sex: 'Female', outfit: 'Ranger', hide: ['Hood', 'Pauldron'], hair: 'Hair_Buns', hairColor: 'auburn', skin: 'light', height: 1.72,
@@ -148,6 +149,13 @@ export class Player {
     let want = pivot.clone().addScaledVector(back, dist);
     // walls and terrain
     const fr = E.world.camClear(pivot, want); if (fr < 1) want = pivot.clone().lerp(want, Math.max(0.15, fr - 0.06));
+    // buildings and big props: keep a short list of nearby blocker meshes and ray against them
+    this._nbT = (this._nbT ?? 0) - dt;
+    if (this._nbT <= 0) { this._nbT = 0.5; const q = this.a.pos; this._near = E.world.blockers.filter(m => { if (!m._bs) { m.geometry.computeBoundingSphere(); m._bs = new THREE.Vector3(); } m.getWorldPosition(m._bs); return m._bs.distanceToSquared(q) < 30 * 30; }); }
+    if (this._near && this._near.length) {
+      const dv = want.clone().sub(pivot); const L = dv.length(); _ray.set(pivot, dv.divideScalar(L)); _ray.far = L + 0.3;
+      const hit = _ray.intersectObjects(this._near, false)[0]; if (hit) want = pivot.clone().addScaledVector(_ray.ray.direction, Math.max(0.3, hit.distance - 0.3));
+    }
     const gy = E.world.height(want.x, want.z) + 0.35; if (want.y < gy) want.y = gy;
     if (!this._camInit) { this.camPos.copy(want); this._camInit = true; } else this.camPos.lerp(want, Math.min(1, dt * 18));
     cam.position.copy(this.camPos);

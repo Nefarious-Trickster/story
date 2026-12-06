@@ -134,6 +134,8 @@ export const AU = {
   },
   stomp(d = 0, pan = 0) { if (!this.ready) return; const t = this.ctx.currentTime, a = this.att(d * 0.5); this.kick(t, 0.5 * a); this.noise(t, 0.3, 200, 0.7, 0.3 * a, 'lowpass', null, 0.5, pan); },
   servo(d = 0, pan = 0) { if (!this.ready) return; const t = this.ctx.currentTime, a = this.att(d * 0.6); const o = this.tone(t, 300, 0.6, 0.04 * a, 'square', null, 0.4, 0.05, pan); o.frequency.linearRampToValueAtTime(520, t + 0.5); },
+  // two-stroke putter; pitch follows speed. Called every ~0.12 s per bike.
+  engine(spd = 0, d = 0, pan = 0) { if (!this.ready) return; const t = this.ctx.currentTime, a = this.att(d * 0.7); const f = 55 + spd * 7; for (let k = 0; k < 3; k++) this.tone(t + k * 0.04, f * (1 + k * 0.01), 0.05, 0.018 * a, 'sawtooth', null, 0, 0.003, pan); },
   scan(d = 0) { if (!this.ready) return; const t = this.ctx.currentTime, a = this.att(d * 0.5); for (let k = 0; k < 3; k++) this.tone(t + k * 0.12, 1400 - k * 200, 0.08, 0.04 * a, 'square', null, 0.6, 0.002); },
   chitter(d = 0, pan = 0) { if (!this.ready) return; const t = this.ctx.currentTime, a = this.att(d); for (let k = 0; k < 5; k++) this.noise(t + k * 0.04, 0.02, 3000 + Math.random() * 2000, 6, 0.06 * a, 'bandpass', null, 0.1, pan); },
   deadline(on) { if (!this.ready) return; const t = this.ctx.currentTime; const o = this.tone(t, on ? 900 : 200, 0.5, 0.08, 'sine', null, 0.6, 0.01); o.frequency.exponentialRampToValueAtTime(on ? 200 : 900, t + 0.45); this.lp.frequency.setTargetAtTime(on ? 1400 : 20000, t, 0.12); },

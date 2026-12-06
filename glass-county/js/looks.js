@@ -1,0 +1,25 @@
+// What everyone looks like. Tints repaint the outfit cloth (see recolor in assets.js).
+// ---------- cast ----------
+export const LOOK = {
+  mercy: { name: 'Mercy', sex: 'Female', outfit: 'Ranger', hide: ['Pauldron', 'Hood'], hair: 'Hair_Long', hairColor: 'black', skin: 'tan', height: 1.76,
+    tint: { Body: 0x9a9a88, Arms: 0xb8b0a0, Legs: 0x6a6258, Feet: 0x8a6a4a, Body_Belt_1: 0x7a5a3a, Body_Belt_2: 0x7a5a3a, Arms_Bracer: 0x8a6a4a } },
+  hettie: { name: 'Hettie', sex: 'Female', outfit: 'Peasant', hair: 'Hair_Buns', hairColor: 'grey', skin: 'brown', height: 1.68, tint: { Body: 0x8a9aa8, Arms: 0xc8b8a0, Legs: 0x5a5450 } },
+  cal: { name: 'Cal', sex: 'Male', outfit: 'Peasant', hair: 'Hair_Buzzed', hairColor: 'black', skin: 'tan', height: 1.8, tint: { Body: 0xc8a888, Arms: 0xd8c8b0, Legs: 0x6a7080 } },
+  pruitt: { name: 'Pruitt', sex: 'Male', outfit: 'Ranger', hide: ['Hood', 'Pauldron'], hair: ['Hair_SimpleParted', 'Hair_Beard'], hairColor: 'grey', skin: 'light', height: 1.84,
+    tint: { Body: 0x8a7a6a, Arms: 0xa89880, Legs: 0x4a4440, Feet: 0x5a3a24, Body_Belt_1: 0x3a2a1c, Body_Belt_2: 0x3a2a1c } },
+  ezra: { name: 'Ezra', sex: 'Male', outfit: 'Peasant', hair: ['Hair_Long', 'Hair_Beard'], hairColor: 'brown', skin: 'pale', height: 1.86, tint: { Body: 0x9a8070, Legs: 0x4a4a52 } },
+  lou: { name: 'Lou', sex: 'Male', outfit: 'Peasant', hair: 'Hair_Beard', hairColor: 'white', skin: 'dark', height: 1.7, tint: { Body: 0xb8b0a0, Legs: 0x5a5048 } },
+  royce: { name: 'Royce', sex: 'Male', outfit: 'Ranger', hide: ['Pauldron'], hair: 'Hair_Beard', hairColor: 'auburn', skin: 'light', height: 1.85, tint: { Body: 0x6a5a4a, Arms: 0x7a6a5a, Legs: 0x3a3a36, Head_Hood: 0x4a4038 } },
+  scav: i => ({ name: 'Scav', sex: 'Male', outfit: i % 2 ? 'Peasant' : 'Ranger', hide: i % 3 ? ['Pauldron', 'Hood'] : ['Pauldron'], hair: ['Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Long'][i % 3], hairColor: ['dirty', 'black', 'brown'][i % 3], skin: ['light', 'tan', 'pale', 'brown'][i % 4], height: 1.76 + (i % 3) * 0.05,
+    tint: { Body: [0x6a5a48, 0x5a5048, 0x7a6450][i % 3], Arms: 0x8a7a68, Legs: 0x3a3632, Head_Hood: 0x4a4038 } }),
+  kett: { name: 'Kett', sex: 'Male', outfit: 'Ranger', hide: ['Hood', 'Pauldron'], hair: ['Hair_SimpleParted', 'Hair_Beard'], hairColor: 'white', skin: 'light', height: 1.8,
+    tint: { Body: 0x5a5650, Legs: 0x3e3a36, Feet: 0x4a3424, Body_Belt_1: 0x2a2018, Body_Belt_2: 0x2a2018, Arms_Bracer: 0x4a3a2a } },
+  ma: { name: 'Ma Brandt', sex: 'Female', outfit: 'Peasant', hair: 'Hair_Buns', hairColor: 'white', skin: 'pale', height: 1.62, tint: { Body: 0x5a2a34, Arms: 0xd8ccb8, Legs: 0x2a2228 } },
+  teo: { name: 'Teo', sex: 'Male', outfit: 'Peasant', hair: 'Hair_SimpleParted', hairColor: 'brown', skin: 'tan', height: 1.52, tint: { Body: 0xc8c4bc, Legs: 0x4a5a6a } },
+  enforcer: i => ({ name: 'Enforcer', sex: i % 4 === 3 ? 'Female' : 'Male', outfit: 'Ranger', hide: ['Pauldron'], hair: ['Hair_Buzzed', 'Hair_SimpleParted'][i % 2], hairColor: ['black', 'brown', 'blond'][i % 3], skin: ['light', 'tan', 'brown', 'pale'][i % 4], height: 1.78 + (i % 3) * 0.04,
+    tint: { Body: 0x3a3e46, Arms: 0x4a4e56, Legs: 0x26282c, Feet: 0x1e1e20, Head_Hood: 0x2c3038, Body_Belt_1: 0x1a1a1c, Body_Belt_2: 0x1a1a1c, Arms_Bracer: 0x2a2e34 } }),
+  townM: i => ({ name: 'Townsman', sex: 'Male', outfit: i % 3 ? 'Peasant' : 'Ranger', hide: ['Hood', 'Pauldron'], hair: ['Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Beard', 'Hair_Long'][i % 4], hairColor: ['black', 'brown', 'grey', 'dirty', 'blond'][i % 5], skin: ['light', 'tan', 'pale', 'brown', 'dark'][i % 5], height: 1.7 + (i % 4) * 0.04,
+    tint: { Body: [0x8a7a68, 0x6a7a8a, 0xa89878, 0x7a5a4a, 0x9a9a90][i % 5], Legs: [0x4a4440, 0x3a4048, 0x5a5048][i % 3], Arms: 0xa89a88 } }),
+  townF: i => ({ name: 'Townswoman', sex: 'Female', outfit: 'Peasant', hair: ['Hair_Buns', 'Hair_Long'][i % 2], hairColor: ['black', 'brown', 'auburn', 'grey', 'blond'][i % 5], skin: ['tan', 'light', 'brown', 'pale', 'dark'][i % 5], height: 1.6 + (i % 3) * 0.05,
+    tint: { Body: [0x8a5a5a, 0x6a7a6a, 0xa89a7a, 0x5a6a8a][i % 4], Legs: [0x4a4038, 0x3a3a44][i % 2] } }),
+};

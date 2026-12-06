@@ -209,11 +209,12 @@ function liftYard() {
   const m = mats(); const t = MAP.tower; const g = new THREE.Group();
   // fenced square with a gate facing the town road (south-east)
   const R = 34; const fm = new THREE.MeshStandardMaterial({ color: 0x6a6e72, roughness: 0.6, metalness: 0.6, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
-  for (const [ax, az, bx, bz] of [[-R, -R, R, -R], [-R, R, -R, -R], [R, -R, R, R], [-R, R, 6, R]]) {
-    const len = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bx - ax, bz - az);
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(len, 3), fm); f.position.set((ax + bx) / 2, 1.5, (az + bz) / 2); f.rotation.y = ang + Math.PI / 2; g.add(f);
-    for (let i = 0; i <= Math.floor(len / 4); i++) { const k = i / Math.floor(len / 4); cyl(0.07, 3.2, m.steel, ax + (bx - ax) * k, 1.6, az + (bz - az) * k, g, 6); }
-    const cx = t.x + (ax + bx) / 2, cz = t.z + (az + bz) / 2; addBox(cx, cz, len / 2, 0.2, ang - Math.PI / 2 + Math.PI / 2 * 0 + (Math.abs(bx - ax) > 1 ? Math.PI / 2 : 0) * 0);
+  // south fence has the gate (toward town); the north fence has a breach where the posts have rotted
+  for (const [ax, az, bx, bz] of [[-R, -R, 4, -R], [16, -R, R, -R], [R, -R, R, R], [-R, -R, -R, R], [-R, R, -14, R], [-6, R, R, R]]) {
+    const len = Math.hypot(bx - ax, bz - az), alongX = Math.abs(bx - ax) > 0.5;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(len, 3), fm); f.position.set((ax + bx) / 2, 1.5, (az + bz) / 2); f.rotation.y = alongX ? 0 : Math.PI / 2; g.add(f);
+    const n = Math.max(1, Math.floor(len / 4)); for (let i = 0; i <= n; i++) { const k = i / n; cyl(0.07, 3.2, m.steel, ax + (bx - ax) * k, 1.6, az + (bz - az) * k, g, 6); }
+    const b = addBox(t.x + (ax + bx) / 2, t.z + (az + bz) / 2, alongX ? len / 2 : 0.2, alongX ? 0.2 : len / 2, 0); b.lowOnly = true;
   }
   // landing platform (the Chute drops onto this), stacked crates, a guard shack, floodlights
   box(20, 0.6, 20, m.conc, 0, 0.3, 0, g).castShadow = false;
@@ -225,7 +226,7 @@ function liftYard() {
   g.position.set(t.x, height(t.x, t.z), t.z); E.scene.add(g);
   for (const [px, pz] of [[R - 6, -R + 5]]) addBox(t.x + px, t.z + pz, 2.5, 2, 0);
   const L = new THREE.PointLight(0xe8f0ff, 0, 60, 1.1); L.position.set(t.x, 14, t.z); E.scene.add(L); TOWN.lights.push({ l: L, i: 0, yard: true });
-  TOWN.yard = { x: t.x, z: t.z, R, gate: V3(t.x + R - 14, 0, t.z + R + 2) };
+  TOWN.yard = { x: t.x, z: t.z, R, gate: V3(t.x + 10, 0, t.z - R - 2), breach: V3(t.x - 10, 0, t.z + R + 1.5), shack: V3(t.x + R - 6, 0, t.z - R + 5) };
 }
 
 // ---------- string lights and power poles down the street ----------

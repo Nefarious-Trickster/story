@@ -60,6 +60,18 @@ function buildClips() {
 const SKIN = { pale: 0xf0d6c4, light: 0xe2b99a, tan: 0xc08a64, brown: 0x8a5a3c, dark: 0x5a3a28 };
 const HAIR = { black: 0x1a1512, brown: 0x4a3324, auburn: 0x6a2e1c, blond: 0xb89a6a, grey: 0x8a8780, white: 0xd8d4cc, dirty: 0x6a5a48 };
 
+// the outfit textures carry their own colours (the Ranger set is green); a tint should repaint the cloth, keeping only the texture's light and dark
+function recolor(mt) {
+  mt.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+      vec4 sdc = texture2D(map, vMapUv); float lum = dot(sdc.rgb, vec3(.299, .587, .114));
+      diffuseColor *= vec4(mix(sdc.rgb, vec3(pow(lum, .8)) * 1.55, .88), sdc.a);
+    #endif`).replace('#include <color_fragment>', `#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+      float vl = dot(vColor.rgb, vec3(.299, .587, .114)); diffuseColor.rgb *= mix(vColor.rgb, vec3(pow(vl, .7)) * 1.35, .9);
+    #endif`); };
+  mt.customProgramCacheKey = () => 'recolor';
+}
+// exact part name first, then the longest key that is a prefix of it (Arms -> Arms_1)
+function tintFor(tint, part) { if (tint[part] != null) return tint[part]; let best = null, bl = 0; for (const k in tint) if (part.startsWith(k + '_') && k.length > bl) { best = tint[k]; bl = k.length; } return best; }
 export function person(spec) {
   const sex = spec.sex || 'Male';
   const body = SkeletonUtils.clone(A.g[`Superhero_${sex}_FullBody`].scene);
@@ -97,8 +109,8 @@ export function person(spec) {
       const ms = Array.isArray(m.material) ? m.material : [m.material];
       for (const mt of ms) {
         if (/Regular|skin/i.test(mt.name) || (mt.map && /Regular/.test(mt.map.name || ''))) mt.color = new THREE.Color(skin);
-        else if (tint && tint[m.name.replace(/^(Male|Female)_\w+?_/, '')]) mt.color = new THREE.Color(tint[m.name.replace(/^(Male|Female)_\w+?_/, '')]);
-        else if (tint && tint.all) mt.color = new THREE.Color(tint.all);
+        else if (tint && tintFor(tint, m.name.replace(/^(Male|Female)_\w+?_/, '')) != null) { mt.color = new THREE.Color(tintFor(tint, m.name.replace(/^(Male|Female)_\w+?_/, ''))); recolor(mt); }
+        else if (tint && tint.all) { mt.color = new THREE.Color(tint.all); if (kind === 'cloth') recolor(mt); }
       }
       if (spec.hide && spec.hide.some(h => m.name.includes(h))) m.visible = false;
     }

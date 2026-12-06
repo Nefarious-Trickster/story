@@ -171,5 +171,8 @@ E.add((dt, rdt) => C.update(dt, rdt));
 const fill = new THREE.PointLight(0xffe6cc, 0, 14, 1.6); E.scene.add(fill); let fillK = 0;
 E.add((dt, rdt) => {
   fillK += ((E.camMode === 'cine' ? 1 : 0.35) - fillK) * Math.min(1, rdt * 3);
-  fill.position.copy(E.camera.position).add(V3(0, 0.6, 0)); fill.intensity = fillK * (E.fillMul ?? 22);
+  // sit the light between camera and subject, nearer the subject, so a shoulder in the foreground doesn't blow out
+  const toCam = E.camera.position.clone().sub(camLook); const dl = toCam.length();
+  fill.position.copy(camLook).addScaledVector(toCam.normalize(), Math.min(2.6, dl * 0.7)).add(V3(0, 0.9, 0));
+  fill.intensity = fillK * (E.fillMul ?? 9) * (E.camMode === 'cine' ? 1 : 0);
 });

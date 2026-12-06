@@ -190,8 +190,22 @@ export class Horse {
     const pa = this.reins.geometry.attributes.position; pa.setXYZ(0, hands.x, hands.y, hands.z); pa.setXYZ(1, sag.x, sag.y, sag.z); pa.setXYZ(2, bit.x, bit.y, bit.z); pa.needsUpdate = true;
     this.reins.visible = true;
   }
+  carry(a) { if (!a) { if (this.passenger) this.passenger.ride = null; this.passenger = null; return; } this.passenger = a; a.ride = { seat: (x, dt) => seatPassenger(this, x, dt) }; a.play('Sitting_Idle_Loop', { fade: 0.2 }); }
   mount(rider) { this.rider = rider; rider.ride = this; rider.playLower('Sitting_Idle_Loop', { fade: 0.3 }); rider.playUpper('Driving_Loop', { fade: 0.3 }); }
   dismount() { const r = this.rider; if (!r) return; r.ride = null; this.rider = null; this.reins.visible = false; return r; }
   dispose() { HORSES.delete(this); E.scene.remove(this.root, this.reins); if (this.piston) E.scene.remove(this.piston, this.lamp); }
 }
-E.add(dt => { for (const h of HORSES) { h.update(dt); if (h.rider) h.rider.update(dt); } });
+E.add(dt => { for (const h of HORSES) { h.update(dt); if (h.rider) h.rider.update(dt); if (h.passenger) h.passenger.update(dt); } });
+// a passenger sits on the withers, slumped back against the rider
+function seatPassenger(h, a, dt) {
+  const B = a.bones;
+  a.setYaw(h.yaw); a.root.updateMatrixWorld(true);
+  const s = h.seatWorld().addScaledVector(h.forward(), 0.42).add(new THREE.Vector3(0, -0.02, 0));
+  const pel = B.pelvis.getWorldPosition(new THREE.Vector3()); a.root.position.add(s.sub(pel)); a.root.updateMatrixWorld(true);
+  const R = a.right(), F = a.forward();
+  a._applyWorld(B.spine_01, new THREE.Quaternion().setFromAxisAngle(R, 0.25));
+  if (B.neck_01) a._applyWorld(B.neck_01, new THREE.Quaternion().setFromAxisAngle(R, -0.5).multiply(new THREE.Quaternion().setFromAxisAngle(F, 0.3)));
+  for (const side of ['l', 'r']) { const sg = side === 'l' ? 1 : -1;
+    a._applyWorld(B['thigh_' + side], new THREE.Quaternion().setFromAxisAngle(R, -1.0)); a._applyWorld(B['thigh_' + side], new THREE.Quaternion().setFromAxisAngle(F, sg * 0.34));
+    a._applyWorld(B['calf_' + side], new THREE.Quaternion().setFromAxisAngle(R, 0.9)); }
+}

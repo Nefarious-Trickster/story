@@ -158,7 +158,7 @@ function buildCamp() {
 
 // The fallen wall in the Rows: a 40 m slab that came down across the yard, broken in two, with its machinery exposed
 function buildSalvage() {
-  const s = MAP.salvage; const conc = triMat(A.tex.concrete_slab_wall_d, 1 / 7, 0xd8d0c4);
+  const s = MAP.salvage; const conc = triMat(A.tex.concrete_slab_wall_d, 1 / 7, 0xa8a298);
   const g = new THREE.Group();
   const a = new THREE.Mesh(new THREE.BoxGeometry(1.6, 18, 16), conc); a.position.set(0, 3.2, -5); a.rotation.set(1.35, 0, 0.1); g.add(a);
   const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 14, 16), conc); b.position.set(1.2, 1.6, 9); b.rotation.set(1.5, 0.3, -0.2); g.add(b);
