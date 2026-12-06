@@ -158,6 +158,7 @@ function loop() {
   g.uRed.value *= Math.pow(0.15, rdt);
   E.still += ((E.stillOn ? 1 : 0) - E.still) * Math.min(1, rdt * 6);
   g.uStill.value = E.still;
+  if (E.preRender) { try { E.preRender(E.dt, rdt); } catch (e) { console.error(e); showErr(e); } }
   // camera shake
   if (E.shake > 0.001) {
     const s = E.shake;

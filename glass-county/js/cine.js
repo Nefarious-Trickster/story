@@ -3,6 +3,7 @@ const keys = h => h.replace(/\{(\w+)\}/g, (m, a) => a in BIND ? `<b>${K(a)}</b>`
 import { AU } from './audio.js';
 import { ACTORS } from './actor.js';
 import { HORSES } from './horse.js';
+import { guard, newShot, hitDist } from './camguard.js';
 
 const $ = id => document.getElementById(id);
 const camLook = V3();
@@ -55,13 +56,13 @@ export const C = {
   },
   // ----- camera primitives -----
   cut(pos, look, fov) {
-    E.camMode = 'cine'; shotFn = null;
+    E.camMode = 'cine'; shotFn = null; newShot();
     E.camera.position.copy(pos); camLook.copy(look); E.camera.lookAt(camLook);
     if (fov) { E.camera.fov = fov; E.camera.updateProjectionMatrix(); }
   },
   // move between framings; from/to/look may be functions (tracking)
   shot(o) {
-    E.camMode = 'cine';
+    E.camMode = 'cine'; newShot();
     const dur = o.dur ?? 4, ez = o.ease || ease, v = x => typeof x === 'function' ? x() : x;
     const p0 = v(o.from).clone(), l0 = v(o.lf ?? o.look).clone(), f0 = o.fov0 ?? o.fov ?? E.camera.fov, f1 = o.fov ?? f0;
     let t = 0;
@@ -80,7 +81,7 @@ export const C = {
   },
   // follow a moving subject (riding scenes): camera offset in subject's frame
   track(subject, off, lookOff = V3(0, 1.5, 0), fov = 45, o = {}) {
-    E.camMode = 'cine'; const cur = E.camera.position.clone(); let first = true;
+    E.camMode = 'cine'; newShot(); const cur = E.camera.position.clone(); let first = true;
     shotFn = (dt) => {
       const yaw = subject.yaw, c = Math.cos(yaw), s = Math.sin(yaw);
       const want = V3(subject.pos.x + off.x * c + off.z * s, subject.pos.y + off.y, subject.pos.z - off.x * s + off.z * c);
@@ -140,6 +141,7 @@ export const C = {
   stop() { shotFn = null; },
   blocked(from, to, skip = []) {
     if (E.world.camClear && E.world.camClear(from, to) < 0.98) return true;
+    if (hitDist(to, from) < to.distanceTo(from) - 0.15) return true;
     // props and structures
     const d = to.clone().sub(from); const len = d.length(); ray.set(from, d.normalize()); ray.far = len - 0.25;
     if (ray.intersectObjects(E.world.blockers, false).length) return true;
@@ -167,6 +169,7 @@ export const C = {
   update(dt, rdt) { if (shotFn && E.camMode === 'cine') shotFn(dt, rdt); },
 };
 E.add((dt, rdt) => C.update(dt, rdt));
+E.preRender = () => guard(camLook);
 
 // soft key light that rides with the camera during cutscenes so faces read in shade and at night
 const fill = new THREE.PointLight(0xffe6cc, 0, 14, 1.6); E.scene.add(fill); let fillK = 0;
