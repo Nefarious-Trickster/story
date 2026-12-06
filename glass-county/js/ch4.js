@@ -37,7 +37,7 @@ export default async function chapter4(story) {
   G.onPlayerDeath = onDeath;
   setup(cp);
   if (cp > 0) setTimeout(() => C.fade(0, 1.4), 300);
-  for (let i = cp; i < CPS.length; i++) { S.checkpoint('cp4', i); await SECTIONS[CPS[i]](i === cp); }
+  for (let i = cp; i < CPS.length; i++) { S.checkpoint('cp4', i); unfollowAll(); if (LEAD) { LEAD.stop(); LEAD = null; } await SECTIONS[CPS[i]](i === cp); }
   SAVE.set({ cp4: 0 });
 }
 async function onDeath() {
@@ -320,7 +320,9 @@ function blockAhead(dest, minAhead = 24, maxAhead = 80) {
   return null;
 }
 async function talk(a, lines) {
-  await cutIn(); a.faceNow(P.a.pos); P.a.faceNow(a.pos);
+  await cutIn();
+  const seated = /Sitting/.test(a.layers?.L?.name || ''); if (!seated) a.play('Idle_Loop', { fade: 0.25 }); // stop work and stand up to talk
+  a.faceNow(P.a.pos); P.a.faceNow(a.pos);
   const key = Object.keys(CAST).find(k => CAST[k] === a && k !== 'jody');
   await scene(lines.map(l => typeof l === 'function' ? l : [l[0], l[1], { to: l[0] === 'jody' ? key : 'jody', ...(l[2] || {}) }]));
   await cutOut();
@@ -389,7 +391,7 @@ const SECTIONS = {
     stand(mercy, SPOTS.c2Tents[1].x + 1.6, SPOTS.c2Tents[1].z + 2.4, SPOTS.c2Tents[1], 'PickUp_Table');
     het.setPos(SPOTS.c2Wagon.x + 2, SPOTS.c2Wagon.z - 1.6, 0); het.play('PickUp_Table');
     lou.setPos(c.x + 1.6, c.z + 1.4); lou.faceNow(fc); lou.play('Farm_Harvest');
-    stand(cal, crew.eH.pos.x - 1.4, crew.eH.pos.z + 0.4, crew.eH.pos);
+    stand(cal, crew.eH.pos.x - 3.2, crew.eH.pos.z + 0.6, crew.eH.pos);
     seatLog(teo, SPOTS.c2Seats[2]);
     await cutOut();
     C.hint('Get ready. Talk to the others before you go.', 5);
@@ -957,7 +959,9 @@ async function mercyPrep() {
 }
 async function calPrep() {
   const cal = CAST.cal;
-  await cutIn(); cal.faceNow(P.a.pos); P.a.faceNow(cal.pos);
+  await cutIn();
+  const away = V3(cal.pos.x - crew.eH.pos.x, 0, cal.pos.z - crew.eH.pos.z).normalize(); // step off from the horse so the camera has room
+  P.a.setPos(cal.pos.x + away.x * 1.7 + away.z * 0.4, cal.pos.z + away.z * 1.7 - away.x * 0.4); cal.faceNow(P.a.pos); P.a.faceNow(cal.pos);
   await scene([
     ['cal', 'I\'m gonna be good in there. Like, careful.', { to: 'jody', shot: 'close' }],
     ['jody', 'Okay.', { to: 'cal', shot: 'ots' }],
@@ -1013,11 +1017,12 @@ async function mercyNight() {
     ['jody', 'I don\'t know. I guess.', { to: 'mercy' }],
     ['mercy', 'Okay.', { to: 'jody', shot: 'keep', dur: 1.4 }],
   ]);
+  P.a.play('Idle_Loop', { fade: 0.3 }); P.a.root.position.y = height(P.a.pos.x, P.a.pos.z);
   await cutOut();
 }
 async function calTeoNight() {
   const cal = CAST.cal, teo = CAST.teo; const fc = YARD.c;
-  await cutIn(); P.a.setPos(fc.x - 2.6, fc.z + 2.6); P.a.faceNow(teo.pos);
+  await cutIn(); { const ang = 3.4, r = 2.9; P.a.setPos(fc.x + Math.sin(ang) * r, fc.z + Math.cos(ang) * r); P.a.faceNow(fc); P.a.play('Crouch_Idle_Loop', { fade: 0.1 }); P.a.root.position.y = height(P.a.pos.x, P.a.pos.z); }
   C.two(cal, teo, { dist: 3.6 });
   await E.wait(1);
   await scene([
@@ -1034,6 +1039,7 @@ async function calTeoNight() {
     ['teo', 'Maybe he doesn\'t like you.', { to: 'jody', shot: 'close', cam: { dist: 1.5 } }],
     ['cal', 'Ha.', { to: 'teo', shot: 'close', dur: 1 }],
   ]);
+  P.a.play('Idle_Loop', { fade: 0.3 }); P.a.root.position.y = height(P.a.pos.x, P.a.pos.z);
   await cutOut();
 }
 async function watchPruitt() {
