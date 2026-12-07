@@ -388,11 +388,13 @@ const SECTIONS = {
     await E.wait(2);
     // through Mercy's scope
     scope(true); P.a.root.visible = false; mercy.root.visible = false; // the scope view: no heads or shoulders in it
-    const tg = guards.map(g => g.a);
-    C.shot({ from: mercy.headPos(), look: () => tg[0].headPos(), dur: 3, fov: 6 });
+    const tg = guards.map(g => g.a), eye0 = mercy.headPos();
+    const seen = (...ids) => tg[ids.find(i => clearTo(tg[i].headPos(), eye0)) ?? ids[0]]; // of a pair, the one not hidden behind the tower or a post
+    const gateG = seen(0, 1), walkG = seen(2, 3);
+    C.shot({ from: mercy.headPos(), look: () => gateG.headPos(), dur: 3, fov: 6 });
     await scene([
       ['mercy', 'Two on the gate.', { who: 'Mercy', shot: 'keep' }],
-      async () => { C.shot({ from: mercy.headPos(), look: () => tg[2].headPos(), dur: 2, fov: 6 }); },
+      async () => { C.shot({ from: mercy.headPos(), look: () => walkG.headPos(), dur: 2, fov: 6 }); },
       ['jody', 'Two walking.', { who: 'Jody', shot: 'keep' }],
       async () => { C.shot({ from: mercy.headPos(), look: () => TOWN.liftPlat.getWorldPosition(V3()).add(V3(0, 1.4, 0)), dur: 2, fov: 11 }); },
       ['mercy', 'One… no, two up on the platform. Okay. Six. She was right.', { who: 'Mercy', shot: 'keep' }],
