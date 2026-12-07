@@ -8,63 +8,74 @@ import { ACTORS } from './actor.js';
 import { HORSES } from './horse.js';
 
 const ray = new THREE.Raycaster();
-let list = [], inst = [], mats = [], builtAt = -1e9, builtN = -1;
 const tmpM = new THREE.Matrix4(), tmpMesh = new THREE.Mesh(), sph = new THREE.Sphere();
-
+// Occluders live in a 2D grid of 8 m cells: entry = mesh (+ instance index), world bounding sphere.
+const CS = 8;
+let ents = [], grid = new Map(), insts = [], builtAt = -1e9, builtN = -1, stamp = new Uint32Array(0), stampN = 1;
+const ck = (i, j) => i * 73856093 ^ j * 19349663;
+function put(id, x, z, r) {
+  for (let i = Math.floor((x - r) / CS); i <= Math.floor((x + r) / CS); i++) for (let j = Math.floor((z - r) / CS); j <= Math.floor((z + r) / CS); j++) {
+    const k = ck(i, j); let c = grid.get(k); if (!c) grid.set(k, c = []); c.push(id);
+  }
+}
 function rebuild() {
   const roots = new Set(); for (const a of ACTORS) roots.add(a.root); for (const h of HORSES) if (h.root) roots.add(h.root);
-  list = []; inst = []; let n = 0; const ms = new Set();
+  ents = []; grid = new Map(); insts = [];
+  E.scene.updateMatrixWorld();
   E.scene.traverse(o => {
-    n++;
     if (!o.isMesh || o.isSkinnedMesh) return;
     for (let p = o; p; p = p.parent) if (roots.has(p) || p.userData.noOcclude) return;
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!m || m.transparent || m.depthWrite === false || m.colorWrite === false) return;
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
     const R = g.boundingSphere.radius; if (R > 300) return; // terrain, sky, rim walls
-    ms.add(m);
-    if (o.isInstancedMesh) { if (R < 0.25) return; inst.push({ o, ver: -1, s: null }); }
-    else { o.updateWorldMatrix(true, false); sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (sph.radius < 0.3) return; list.push(o); }
+    if (o.isInstancedMesh) {
+      if (R < 0.25) return; insts.push([o, o.instanceMatrix.version]);
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, tmpM); tmpM.premultiply(o.matrixWorld); sph.center.copy(g.boundingSphere.center).applyMatrix4(tmpM); sph.radius = R * tmpM.getMaxScaleOnAxis();
+        const id = ents.length; ents.push({ o, i, x: sph.center.x, y: sph.center.y, z: sph.center.z, r: sph.radius }); put(id, sph.center.x, sph.center.z, sph.radius);
+      }
+    } else {
+      sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (sph.radius < 0.3) return;
+      const id = ents.length; ents.push({ o, i: -1, x: sph.center.x, y: sph.center.y, z: sph.center.z, r: sph.radius }); put(id, sph.center.x, sph.center.z, sph.radius);
+    }
   });
-  mats = [...ms]; builtN = n; builtAt = E.time;
+  stamp = new Uint32Array(ents.length); builtAt = E.time;
+}
+function fresh() {
+  const n = E.scene.children.length; if (n !== builtN || E.time - builtAt > 20 || builtAt > E.time) { builtN = n; return rebuild(); }
+  for (const [o, v] of insts) if (o.instanceMatrix.version !== v) return rebuild(); // moving walls
 }
 const visible = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
-function instSpheres(e) {
-  const o = e.o; if (e.ver === o.instanceMatrix.version && e.s) return e.s;
-  const g = o.geometry, c = g.boundingSphere.center, R = g.boundingSphere.radius, s = new Float32Array(o.count * 4);
-  o.updateWorldMatrix(true, false);
-  for (let i = 0; i < o.count; i++) {
-    o.getMatrixAt(i, tmpM); tmpM.premultiply(o.matrixWorld);
-    sph.center.copy(c).applyMatrix4(tmpM); sph.radius = R * tmpM.getMaxScaleOnAxis();
-    s[i * 4] = sph.center.x; s[i * 4 + 1] = sph.center.y; s[i * 4 + 2] = sph.center.z; s[i * 4 + 3] = sph.radius;
-  }
-  e.s = s; e.ver = o.instanceMatrix.version; return s;
-}
+const hits = [];
 // distance from `from` along the segment to the first obstruction (Infinity if clear)
 export function hitDist(from, to) {
-  if (E.time - builtAt > 2 || builtAt > E.time) rebuild();
-  // test both faces: a head inside a tent or doorway sees the wall from behind
-  const sides = mats.map(m => m.side); for (const m of mats) m.side = THREE.DoubleSide;
-  try { return hitDist0(from, to); } finally { mats.forEach((m, i) => { m.side = sides[i]; }); }
-}
-function hitDist0(from, to) {
-  const d = to.clone().sub(from), len = d.length(); if (len < 0.05) return Infinity; d.divideScalar(len);
+  fresh();
+  const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, len = Math.hypot(dx, dy, dz); if (len < 0.05) return Infinity;
+  const ux = dx / len, uy = dy / len, uz = dz / len;
   let best = Infinity;
   // ground between
-  for (let i = 1; i <= 10; i++) { const k = i / 10, x = from.x + d.x * len * k, z = from.z + d.z * len * k, y = from.y + d.y * len * k; if (E.world.height(x, z) > y - 0.08) { best = len * (i - 1) / 10; break; } }
-  ray.set(from, d); ray.near = 0.05; ray.far = Math.min(best, len);
-  const vis = list.filter(visible);
-  const h = ray.intersectObjects(vis, false); if (h.length) best = Math.min(best, h[0].distance);
-  // instanced props: cull by per-instance sphere, then exact test
-  for (const e of inst) {
-    if (!visible(e.o)) continue; const s = instSpheres(e), o = e.o;
-    for (let i = 0; i < o.count; i++) {
-      const cx = s[i * 4] - from.x, cy = s[i * 4 + 1] - from.y, cz = s[i * 4 + 2] - from.z, r = s[i * 4 + 3];
-      const along = cx * d.x + cy * d.y + cz * d.z; if (along < -r || along > Math.min(best, len) + r) continue;
-      const px = cx - d.x * along, py = cy - d.y * along, pz = cz - d.z * along; if (px * px + py * py + pz * pz > r * r) continue;
-      o.getMatrixAt(i, tmpM); tmpMesh.geometry = o.geometry; tmpMesh.material = o.material; tmpMesh.matrixWorld.multiplyMatrices(o.matrixWorld, tmpM);
-      ray.far = Math.min(best, len); const out = []; tmpMesh.raycast(ray, out);
-      for (const q of out) if (q.distance < best) best = q.distance;
+  for (let i = 1; i <= 10; i++) { const k = i / 10; if (E.world.height(from.x + dx * k, from.z + dz * k) > from.y + dy * k - 0.08) { best = len * (i - 1) / 10; break; } }
+  ray.set(from, V3(ux, uy, uz)); ray.near = 0.05;
+  if (++stampN > 4e9) { stamp.fill(0); stampN = 1; }
+  const steps = Math.max(1, Math.ceil(len / (CS * 0.5)));
+  for (let s = 0; s <= steps; s++) {
+    const k = s / steps, ci = Math.floor((from.x + dx * k) / CS), cj = Math.floor((from.z + dz * k) / CS);
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      const c = grid.get(ck(ci + di, cj + dj)); if (!c) continue;
+      for (const id of c) {
+        if (stamp[id] === stampN) continue; stamp[id] = stampN;
+        const e = ents[id]; const cx = e.x - from.x, cy = e.y - from.y, cz = e.z - from.z;
+        const along = cx * ux + cy * uy + cz * uz; if (along < -e.r || along > Math.min(best, len) + e.r) continue;
+        const px = cx - ux * along, py = cy - uy * along, pz = cz - uz * along; if (px * px + py * py + pz * pz > e.r * e.r) continue;
+        if (!visible(e.o)) continue;
+        const o = e.o, m = Array.isArray(o.material) ? o.material[0] : o.material, side = m.side; m.side = THREE.DoubleSide; // a head inside a tent sees the wall from behind
+        ray.far = Math.min(best, len); hits.length = 0;
+        if (e.i < 0) o.raycast(ray, hits);
+        else { o.getMatrixAt(e.i, tmpM); tmpMesh.geometry = o.geometry; tmpMesh.material = o.material; tmpMesh.matrixWorld.multiplyMatrices(o.matrixWorld, tmpM); tmpMesh.raycast(ray, hits); }
+        m.side = side;
+        for (const q of hits) if (q.distance < best) best = q.distance;
+      }
     }
   }
   return best;
@@ -81,13 +92,13 @@ function rotAbout(p, c, a, lift) { const dx = p.x - c.x, dz = p.z - c.z, cs = Ma
 export function guard(look) {
   if (!camGuard.on || E.camMode !== 'cine') { G.key = -1; return; }
   const cam = E.camera.position;
-  if (G.key !== key) { G.key = key; G.rot = 0; G.lift = 0; G.pull = 0; G.base.copy(cam); }
+  if (G.key !== key) { G.key = key; G.rot = 0; G.lift = 0; G.pull = 0; G.searchAt = 0; G.base.copy(cam); }
   else if (!cam.equals(G.out)) G.base.copy(cam); // the shot moved the camera this frame
   // subjects: heads of visible characters near what the camera is looking at
-  const heads = [];
+  const heads = [], subj = new Set();
   for (const a of ACTORS) {
     if (!a.root.visible || !a.headPos) continue; const h = a.headPos();
-    if (Math.hypot(h.x - look.x, h.z - look.z) < 3.2 && Math.abs(h.y - look.y) < 2.6 && h.distanceTo(G.base) > 0.6) heads.push(h);
+    if (Math.hypot(h.x - look.x, h.z - look.z) < 3.2 && Math.abs(h.y - look.y) < 2.6 && h.distanceTo(G.base) > 0.6) { heads.push(h); subj.add(a); }
   }
   // only ordinary character framing: not long-lens or scope views of distant people
   if (!heads.length || E.camera.fov < 18 || G.base.distanceTo(look) > 14) { G.out.copy(cam); return; }
@@ -97,13 +108,18 @@ export function guard(look) {
   if (sig === G.sig && G.sigKey === key) { if (G.out.distanceToSquared(cam) > 1e-8) { cam.copy(G.out); E.camera.lookAt(look); } return; }
   G.sig = sig; G.sigKey = key;
   const centre = heads[0];
-  const pts = heads.flatMap(h => [h, h.clone().add(V3(0, -0.55, 0))]);
+  const pts = [centre, centre.clone().add(V3(0, -0.55, 0)), ...heads.slice(1, 4)];
+  // people who aren't in the shot but stand between the camera and the speaker
+  const others = []; for (const a of ACTORS) if (a.root.visible && !subj.has(a) && a.pos.distanceTo(centre) < 16) others.push(a.pos);
+  const byst = c => { for (const p of others) for (let i = 1; i < 10; i++) { const k = i / 10, x = centre.x + (c.x - centre.x) * k, y = centre.y + (c.y - centre.y) * k, z = centre.z + (c.z - centre.z) * k; if (Math.hypot(x - p.x, z - p.z) < 0.4 && y > p.y && y < p.y + 1.9) return true; } return false; };
   // and the middle of the frame around the main subject (left, right, above)
   const frame = c => { const f = centre.clone().sub(c); const d = f.length(); f.divideScalar(d); const r = V3(f.z, 0, -f.x).normalize(); const w = d * Math.tan(E.camera.fov * Math.PI / 360) * 0.55;
     return [centre.clone().addScaledVector(r, w * 1.4), centre.clone().addScaledVector(r, -w * 1.4), centre.clone().add(V3(0, w, 0))]; };
-  const test = c => ({ clear: pts.every(h => clearTo(h, c)) && frame(c).every(q => clearTo(q, c)) });
+  const test = c => ({ clear: !byst(c) && pts.every(h => clearTo(h, c)) && frame(c).every(q => clearTo(q, c)) });
   let c = rotAbout(G.base, centre, G.rot, G.lift); let r = test(c);
-  if (!r.clear) {
+  const now = performance.now();
+  if (!r.clear && now - (G.searchAt || 0) > 500) {
+    G.searchAt = now;
     // swing round the subject (and up) to the nearest clear angle; keep it for the rest of the shot
     let found = null;
     for (const lift of [0, 0.5, 1.1]) {

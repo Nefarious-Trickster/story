@@ -13,6 +13,6 @@ export const STORY = {
   async run(ch = 0) {
     const s = SAVE.get(); this.honor = s.honor || 0; this.flags = s.flags || {};
     const CH = [() => import('./ch1.js'), () => import('./ch2.js'), () => import('./ch3.js'), () => import('./ch4.js'), () => import('./ch5.js')];
-    for (let i = ch; i < CH.length; i++) { SAVE.set({ chapter: i }); const m = await CH[i](); await m.default(this); SAVE.set({ chapter: i + 1, honor: this.honor, flags: this.flags }); }
+    for (let i = ch; i < CH.length; i++) { SAVE.set({ chapter: i }); if (i > 0 || this.flags.deadline || (s.cp1 || 0) > 4) { this.flags.deadline = true; if (window.P) window.P.dl.unlocked = true; } const m = await CH[i](); await m.default(this); SAVE.set({ chapter: i + 1, honor: this.honor, flags: this.flags }); }
   },
 };

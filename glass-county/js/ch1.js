@@ -256,7 +256,7 @@ const SECTIONS = {
     // Deadline tutorial after the first two go down
     await E.until(() => [royce, ...scav].filter(g => !g.alive).length >= 2 || !P.alive);
     if (!dlTaught) {
-      dlTaught = true; P.dl.unlocked = true; P.dl.meter = 1;
+      dlTaught = true; P.dl.unlocked = true; P.dl.meter = 1; S.flags.deadline = true;
       chatter([['mercy', 'Marsh, the— do your eye thing!']]);
       C.hint('Hold {deadline} for Deadline: time slows.<br>{mark} on heads to mark them, let go of {deadline} to fire.', 11);
     }
