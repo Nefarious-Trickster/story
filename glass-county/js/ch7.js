@@ -219,7 +219,7 @@ const SECTIONS = {
   // ---------------- under the door, at dawn ----------------
   async dawn(first) {
     await cutIn(); await C.fade(1, 0.01);
-    SKY.tod = 5.9; clock(7.2, 300); AU.setMood('none'); E.fireMul = 0.2;
+    SKY.tod = 6.45; clock(7.4, 300); AU.setMood('none'); E.fireMul = 0.2;
     const y0 = B.BUILD.y0, D = DOOR;
     // Dime is where they left her, on the apron
     dime.root.visible = true; dime.setPos(APRON.x + 3, APRON.z + 5, 2.6); dime.speed = 0; dime.carry(null);
@@ -277,10 +277,10 @@ const SECTIONS = {
 
   // ---------------- back through the Rows ----------------
   async rows(first) {
-    if (first) { await cutIn(); SKY.tod = 6.6; clock(7.4, 400); SMOKE.on = true; dime.root.visible = true; dime.setPos(APRON.x, APRON.z, Math.PI / 2); mountP(); await cutOut(); }
+    if (first) { await cutIn(); SKY.tod = 7.0; clock(7.8, 400); SMOKE.on = true; dime.root.visible = true; dime.setPos(APRON.x, APRON.z, Math.PI / 2); mountP(); await cutOut(); }
     AU.setMood('rows');
     const pts = route(P.mounted ? P.mounted.pos : P.a.pos, V3(ENTRY.x - 18, 0, ENTRY.z)) || [];
-    window.__via = pts.map(p => [p[0], p[1]]);
+    window.__via = pts.map(p => [p[0], p[1]]); window.__goal = V3(ENTRY.x - 14, 0, ENTRY.z);
     C.obj('Find the way back through the Rows'); C.hint('Same way you came in. Mostly.', 5);
     // a crumb trail: the next couple of corners show as faint markers
     let iC = 0, rm = null;
@@ -316,7 +316,7 @@ const SECTIONS = {
     stand(fam[0], FAMILY.x + 2.2, FAMILY.z + 1.6, V3(FAMILY.x, 0, FAMILY.z), 'Fixing_Kneeling'); stand(fam[1], FAMILY.x - 1.6, FAMILY.z + 2.4, V3(FAMILY.x - 10, 0, FAMILY.z - 10));
     await goal(V3(FAMILY.x - 6, 0, FAMILY.z - 8), 10, 'Ride for Lowgate');
     await cutIn(); if (P.mounted) { P.mounted.speed = 0; }
-    const me = P.mounted ? P.mounted.pos : P.a.pos;
+    const me = (P.mounted ? P.mounted.pos : P.a.pos).clone(); me.y = H(me.x, me.z) + 1.6;
     fam[0].play('Idle_Loop', { fade: 0.3 }); fam[0].faceNow(me); fam[1].faceNow(me);
     CAST.famM.name = 'Man'; CAST.famW.name = 'Woman';
     await scene([
@@ -412,7 +412,7 @@ const SECTIONS = {
     if (first) { SKY.tod = 18.5; lowgateBurning(true); }
     stand(kett, sh.x, sh.z + out * 1.2, V3(sh.x, 0, sh.z + out * 6)); kett.hold(null);
     stand(nell, sh.x - 2.2, sh.z + out * 0.6, kett.pos); stand(ma, sh.x + 2.4, sh.z + out * 0.8, kett.pos);
-    stand(P.a, sh.x + 0.4, sh.z + out * 3.6, kett.pos); P.draw(false);
+    stand(P.a, sh.x + 0.3, sh.z + out * 2.9, kett.pos); P.draw(false);
     C.shot({ from: V3(sh.x - 5, H(sh.x, sh.z) + 1.7, sh.z + out * 6), look: V3(sh.x, H(sh.x, sh.z) + 1.4, sh.z + out * 1.5), dur: 6, fov: 40 });
     await E.wait(1.8);
     await scene([

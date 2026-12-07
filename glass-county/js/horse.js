@@ -35,7 +35,7 @@ function prepare() {
   }
 }
 
-const COATS = { dime: [0x8a8884, 0x48464a], bay: [0x6a4028, 0x2a1a12], black: [0x2a2624, 0x141210], chestnut: [0x8a4a26, 0x5a2a16], dun: [0xa88a62, 0x6a5038] };
+const COATS = { dime: [0x8a8884, 0x48464a], bay: [0x6a4028, 0x2a1a12], black: [0x2a2624, 0x141210], chestnut: [0x8a4a26, 0x5a2a16], dun: [0xa88a62, 0x6a5038], grey: [0x9a9690, 0x5a5652] };
 export const HORSES = new Set();
 
 export class Horse {

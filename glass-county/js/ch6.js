@@ -65,7 +65,7 @@ export function dlMark() {
   if (!el) {
     el = document.createElement('div'); el.id = 'dlmark'; el.style.cssText = 'position:fixed;right:3.2vw;top:8vh;font:600 12px/1.6 monospace;letter-spacing:.3em;color:#a0e6ff;opacity:0;z-index:9;pointer-events:none;text-align:right;transition:opacity .25s';
     document.body.appendChild(el);
-    E.add(() => { el.textContent = DLM.text; el.style.opacity = P.dl.on && DLM.text ? DLM.alpha * (0.85 + 0.15 * Math.sin(E.time * 40 * (Math.random() < 0.05 ? 3 : 1))) : 0; });
+    E.add(() => { el.textContent = DLM.text; el.style.opacity = G.player && G.player.dl && G.player.dl.on && DLM.text ? DLM.alpha * (0.85 + 0.15 * Math.sin(E.time * 40 * (Math.random() < 0.05 ? 3 : 1))) : 0; });
   }
 }
 
@@ -512,7 +512,7 @@ const SECTIONS = {
     ]);
     await E.until(() => L.done && P.a.dist(teo) < 6);
     await chatter([['teo', 'Wait. No.'], ['teo', 'It\'s that way. Sorry.']]);
-    L.set([[-10.2, -2596], [-40, -2593], [-67, -2593], [-81.6, -2593], [-81.6, -2566]]);
+    L.set([[-10.2, -2596], [-40, -2593], [-67, -2593], [-81.6, -2593], [-81.6, -2566]]); window.__goal = teo.pos;
     await E.until(() => P.a.pos.x < -50);
     chatter([['teo', 'There was a dog on this street. A big one. A gray one.'], ['jody', 'Okay.']]);
     await E.until(() => L.done && P.a.dist(teo) < 5);
