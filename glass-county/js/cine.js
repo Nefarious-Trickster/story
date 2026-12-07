@@ -108,6 +108,8 @@ export const C = {
   // over-the-shoulder: behind `a`'s shoulder looking at `b`'s face
   ots(a, b, o = {}) {
     const ha = a.headPos(), hb = b.headPos();
+    // too far apart for a shoulder shot: the face would be tiny, so go in close on it instead
+    if (!o.dolly && Math.hypot(hb.x - ha.x, hb.z - ha.z) > 3.4) return this.close(b, { at: a, fov: o.fov });
     const dir = V3(hb.x - ha.x, 0, hb.z - ha.z).normalize(); const right = V3(dir.z, 0, -dir.x);
     const sd = o.side ?? 1;
     const cands = [[0.55, 0.9], [0.75, 1.1], [0.45, 0.7], [-0.55, 0.9], [-0.75, 1.1], [1.0, 1.4]].map(([s, back]) =>

@@ -132,7 +132,7 @@ const SECTIONS = {
     const Fp = SPOTS.campFire;
     dime.root.visible = true; dime.setPos(CAMPC.x - 18, CAMPC.z - 6, 1.4);
     stand(P.a, Fp.x - 1.6, Fp.z + 1.4, Fp);
-    stand(CAST.hettie, Fp.x + 1.8, Fp.z + 0.8, P.a.pos, 'Fixing_Kneeling');
+    stand(CAST.hettie, Fp.x + 1.4, Fp.z + 0.6, P.a.pos);
     if (mercyHere()) { stand(CAST.mercy, Fp.x - 3.4, Fp.z - 1.8, Fp); CAST.mercy.hold('SniperRifle_1'); }
     if (kettHere()) { stand(CAST.kett, Fp.x + 3.6, Fp.z - 2.4, Fp); CAST.kett.hold('Revolver_3'); }
     if (calHere()) stand(CAST.cal, Fp.x + 0.6, Fp.z - 3.2, Fp);
@@ -201,11 +201,11 @@ const SECTIONS = {
     if (withTeo()) {
       C.shot({ from: V3(T.x + 14, H(T.x, T.z) + 1.7, T.z - 14), look: () => pr.headPos(), dur: 6, fov: 26 });
       await scene([
-        ['weller', 'That\'s him? He\'s smaller than I thought.', { to: 'pruitt', shot: 'keep' }],
-        ['pruitt', 'He\'s thirteen.', { to: 'weller', shot: 'keep' }],
-        ['weller', 'Right. Okay. Your papers are in the shack. You and the other fella.', { to: 'pruitt', shot: 'keep' }],
-        ['teo', 'Abel? Where\'s Jody?', { to: 'pruitt', shot: 'keep' }],
-        ['pruitt', 'She\'s coming, buddy. Go with the man.', { to: 'teo', shot: 'keep' }],
+        ['weller', 'That\'s him? He\'s smaller than I thought.', { to: 'pruitt', shot: 'close' }],
+        ['pruitt', 'He\'s thirteen.', { to: 'weller', shot: 'close' }],
+        ['weller', 'Right. Okay. Your papers are in the shack. You and the other fella.', { to: 'pruitt', shot: 'close' }],
+        ['teo', 'Abel? Where\'s Jody?', { to: 'pruitt', shot: 'close' }],
+        ['pruitt', 'She\'s coming, buddy. Go with the man.', { to: 'teo', shot: 'close' }],
       ]);
     }
     await scene([
@@ -241,6 +241,7 @@ const SECTIONS = {
       await walkTo(n, T.x + 5.2, T.z - 3.2, { run: true, speed: 3, face: k });
       await scene([['nell', 'Dad.', { to: 'kett', shot: 'close', dur: 1.3 }], ['kett', 'Yeah. Okay. Okay.', { to: 'nell', shot: 'close' }]]);
     }
+    { const h = CAST.hettie; stand(h, T.x + 1.5, T.z - 7.5, V3(T.x, 0, T.z)); stand(P.a, T.x + 2.4, T.z - 9.6, h.pos); h.faceNow(V3(T.x, 0, T.z)); }
     await scene([
       ['hettie', 'Everybody, listen. Listen! There\'s a way out. North. Get on anything with legs.', { to: 'jody', shot: 'close' }],
       ...(withTeo() ? [['jody', 'Pruitt\'s got Teo. He went north.', { to: 'hettie', shot: 'close' }], ['hettie', 'Then go. We\'re right behind you.', { to: 'jody', shot: 'close' }]] : [['jody', 'Pruitt?', { to: 'hettie', shot: 'close' }], ...(mercyHere() ? [['mercy', 'Saw him go. North, with Lou. Riding hard.', { to: 'jody', shot: 'close' }]] : [['hettie', 'Gone. North. Him and Lou.', { to: 'jody', shot: 'close' }]])]),
@@ -296,10 +297,10 @@ const SECTIONS = {
     await C.fade(0, 0.8); await E.wait(1.4);
     await scene([
       ['pruittB', 'Marsh. Hey.', { to: 'jody', shot: 'keep', who: 'Pruitt' }],
-      ['pruittB', 'Okay. Okay, look. I\'m not gonna— can we just talk about it? Like people.', { to: 'jody', shot: 'keep', who: 'Pruitt' }],
+      ['pruittB', 'Okay. Okay, look. I\'m not gonna— can we just talk about it? Like people.', { to: 'jody', shot: 'close', who: 'Pruitt' }],
       ['jody', 'Where\'s Lou?', { to: 'pruittB', shot: 'close' }],
-      ['pruittB', 'He went home. Back to town. He got scared, I guess.', { to: 'jody', shot: 'keep', who: 'Pruitt' }],
-      ...(withTeo() ? [['jody', 'Teo. Walk over here.', { to: 'pruittB', shot: 'close' }], ['pruittB', 'He\'s fine where he is.', { to: 'jody', shot: 'keep', who: 'Pruitt' }]] : []),
+      ['pruittB', 'He went home. Back to town. He got scared, I guess.', { to: 'jody', shot: 'close', who: 'Pruitt' }],
+      ...(withTeo() ? [['jody', 'Teo. Walk over here.', { to: 'pruittB', shot: 'close' }], ['pruittB', 'He\'s fine where he is.', { to: 'jody', shot: 'close', who: 'Pruitt' }]] : []),
     ]);
     await cutOut();
     // the fight: the walls keep moving round them
@@ -324,7 +325,7 @@ const SECTIONS = {
       ['pruitt', 'Huh.', { to: 'jody', shot: 'keep', dur: 1.4 }],
       ['pruitt', 'Okay.', { to: 'jody', shot: 'close', dur: 1.4 }],
       ['pruitt', 'You want to know what was in mine? My file?', { to: 'jody', shot: 'close' }],
-      ['jody', 'No.', { to: 'pruitt', shot: 'ots' }],
+      ['jody', 'No.', { to: 'pruitt', shot: 'close' }],
       () => E.wait(1.2),
       ['pruitt', 'Yeah. No, that\'s fair.', { to: 'jody', shot: 'close' }],
     ]);
@@ -332,7 +333,7 @@ const SECTIONS = {
     if (k === 0) {
       F().pruittLeft = true; S.honor += 1;
       P.draw(false); P.a.play('Idle_Loop', { fade: 0.3 });
-      await scene([['jody', 'Somebody\'ll come. Or they won\'t.', { to: 'pruitt', shot: 'ots' }], ['pruitt', 'Yeah.', { to: 'jody', shot: 'close', dur: 1.4 }]]);
+      await scene([['jody', 'Somebody\'ll come. Or they won\'t.', { to: 'pruitt', shot: 'close' }], ['pruitt', 'Yeah.', { to: 'jody', shot: 'close', dur: 1.4 }]]);
     } else {
       F().pruittShot = true; S.honor -= 1;
       C.shot({ from: V3(bp.x - 3, H(bp.x, bp.z) + 1.6, bp.z + 3.4), look: P.a.headPos(), dur: 3, fov: 34 });
@@ -423,7 +424,7 @@ const SECTIONS = {
       ]);
       P.dl.on = false;
       C.shot({ from: V3(GATE.x - 6, H(GATE.x, gz) + 2, gz + 14), look: V3(GATE.x, H(GATE.x, GATE.z) + 4, GATE.z), dur: 10, fov: 40 });
-      await scene([['hettie', 'Jody, who are you talking to?', { to: 'jody', shot: 'keep' }]]);
+      await scene([['hettie', 'Jody, who are you talking to?', { to: 'jody', shot: 'close' }]]);
       await E.wait(3); await C.fade(1, 3);
     }
     folk.forEach(a => { a.root.visible = false; });
@@ -493,7 +494,8 @@ async function openEpilogue(secret) {
   ]);
   if (secret) {
     // Mercy, at the curb, with Dime
-    const m = CAST.mercy; dime.root.visible = true; dime.setPos(plaza.x - 14, plaza.z + 6, Math.PI / 2); stand(m, plaza.x - 13, plaza.z + 4.6, P.a.pos);
+    const m = CAST.mercy; dime.root.visible = true; dime.setPos(plaza.x - 9, plaza.z + 6.4, Math.PI / 2); stand(m, plaza.x - 8, plaza.z + 5, P.a.pos);
+    await C.fade(1, 0.4); stand(P.a, plaza.x - 6.2, plaza.z + 3.4, m.pos); m.faceNow(P.a.pos); await C.fade(0, 0.4);
     C.shot({ from: V3(P.a.pos.x + 1.4, 1.6, P.a.pos.z + 1.6), look: () => m.headPos(), dur: 6, fov: 34 });
     await E.wait(2.2);
     await scene([
@@ -521,7 +523,7 @@ async function closedEpilogue() {
   await C.fade(0, 2); await E.wait(2.5); await cutOut();
   C.obj('Ride into town');
   await goal(V3(-536, 0, st.z + 4), 4, 'Ride into town');
-  await cutIn(); if (P.mounted) P.dismount(); stand(P.a, -537, st.z + 6, het.pos); het.play('Idle_Loop'); het.faceNow(P.a.pos);
+  await cutIn(); if (P.mounted) P.dismount(); stand(P.a, -537, st.z + 6, het.pos); het.play('Idle_Loop', { fade: 0.05 }); het.faceNow(P.a.pos); await E.wait(0.4);
   await scene([
     ['hettie', 'Jody. The new roof leaks. Already. Look.', { to: 'jody', shot: 'close' }],
     ['jody', 'I\'ll get Cal on it.', { to: 'hettie', shot: 'ots' }],
@@ -538,7 +540,7 @@ async function observerEpilogue() {
   buildOutside(); setMode('inside', 'archive'); SKY.tod = 21;
   const ok = CAST.okafor; const scr = V3(2009.5, 0, -2397.8);
   put(P.a, V3(scr.x - 0.8, 0, scr.z + 3.6), scr); P.draw(false); P.dl.on = false;
-  stand(ok, scr.x + 1.8, scr.z + 3.2, P.a.pos);
+  stand(ok, scr.x + 1.2, scr.z + 3.3, P.a.pos);
   await C.card('', 'Meridian. Later.', '', 3);
   C.shot({ from: V3(scr.x - 2.6, 1.6, scr.z + 6), look: V3(scr.x, 1.4, scr.z + 2), dur: 8, fov: 38 });
   await C.fade(0, 2); await E.wait(2);

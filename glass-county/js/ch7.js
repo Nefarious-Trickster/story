@@ -89,6 +89,7 @@ async function talk(a, lines) {
   await cutIn();
   const seated = /Sitting|Fixing|LayTo/.test(a.layers?.L?.name || ''); if (!seated) a.play('Idle_Loop', { fade: 0.25 });
   a.faceNow(P.a.pos); P.a.faceNow(a.pos);
+  if (a.dist(P.a.pos) < 2.2 || a.dist(P.a.pos) > 3.2) squareUp(a, 2.4);
   const key = Object.keys(CAST).find(k => CAST[k] === a && k !== 'jody');
   await scene(lines.map(l => typeof l === 'function' ? l : [l[0], l[1], { to: l[0] === 'jody' ? key : 'jody', ...(l[2] || {}) }]));
   await cutOut();
@@ -557,7 +558,7 @@ const SECTIONS = {
     { const hitch = SPOTS.c2Hitch; [hs.ash, hs.penny, hs.moth].forEach((h, i) => { h.root.visible = true; h.setPos(hitch.x + 1, hitch.z - 4 + i * 3, 1.7); }); dime.root.visible = true; dime.setPos(C2.x - 24, C2.z + 3, Math.PI / 2); }
     // everybody round the wagon
     stand(pr, W.x + 2, W.z + 2, V3(W.x + 2, 0, W.z + 6)); pr.hold(null);
-    stand(P.a, W.x + 2.2, W.z + 5.4, pr.pos);
+    stand(P.a, W.x + 2.2, W.z + 4.5, pr.pos);
     stand(het, W.x - 0.6, W.z + 5.0, pr.pos); stand(lou, W.x + 4.8, W.z + 3.6, pr.pos); stand(cal, W.x + 4.4, W.z + 6.4, pr.pos);
     if (withTeo()) stand(teo, W.x + 0.8, W.z + 7.4, pr.pos);
     if (kettAlly()) stand(CAST.kett, W.x - 1.6, W.z + 7.6, pr.pos);
