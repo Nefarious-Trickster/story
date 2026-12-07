@@ -96,7 +96,8 @@ export const C = {
   // ----- framing helpers (all use real head-bone positions) -----
   // close-up: camera in front of `a`, offset to the side, slightly above eye line. o.at = who they're talking to (camera sits near that line)
   close(a, o = {}) {
-    const eye = a.headPos(); const f = o.at ? V3(o.at.pos.x - a.pos.x, 0, o.at.pos.z - a.pos.z).normalize() : a.forward();
+    const eye = a.headPos(), at = o.at && (o.at.pos || o.at); // `at` may be a person or a spot
+    const f = at ? V3(at.x - a.pos.x, 0, at.z - a.pos.z).normalize() : a.forward();
     const right = V3(f.z, 0, -f.x); const dist = o.dist ?? 1.9, side = o.side ?? 0.45;
     const cands = [[side, 1], [side * 1.8, 1], [-side, 1], [side, 0.75], [-side * 1.8, 1], [side * 2.6, 0.9], [-side * 2.6, 0.9], [0.2, 0.6]];
     const pos = this.pick(cands.map(([sd, dm]) => eye.clone().addScaledVector(f, dist * dm).addScaledVector(right, sd).add(V3(0, o.up ?? 0.02, 0))), eye, [a]);
