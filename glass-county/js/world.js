@@ -1,5 +1,6 @@
 import { THREE, E, clamp, lerp } from './engine.js';
 import { A } from './assets.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // ---------- noise ----------
 function hash(x, z, s) { const h = Math.sin(x * 127.1 + z * 311.7 + s * 74.7) * 43758.5453; return h - Math.floor(h); }
@@ -260,7 +261,7 @@ export function scatter() {
   per.forEach((list, k) => {
     const im = new THREE.InstancedMesh(geos[k], rockM, list.length); const m4 = new THREE.Matrix4();
     list.forEach(([x, z, s, a], i) => { m4.compose(new THREE.Vector3(x, height(x, z) - s * 0.15, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 0.3, a, r() * 0.3)), new THREE.Vector3(s, s, s)); im.setMatrixAt(i, m4); });
-    im.castShadow = im.receiveShadow = true; E.scene.add(im);
+    im.castShadow = im.receiveShadow = true; for (const o of chunked(im)) E.scene.add(o);
   });
   // sagebrush: clumps of jittered low-poly blobs, grey-green
   const bg = rockGeo(9, 1); const bp = bg.attributes.position; for (let i = 0; i < bp.count; i++) bp.setY(i, Math.abs(bp.getY(i)) * 0.9);
@@ -278,7 +279,7 @@ export function scatter() {
     m4.compose(new THREE.Vector3(x, height(x, z) - 0.05, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(s * 1.3, s, s * 1.3)); bim.setMatrixAt(i, m4);
     bim.setColorAt(i, col.setHSL(0.14 + r() * 0.08, 0.15 + r() * 0.15, 0.32 + r() * 0.15));
   });
-  bim.castShadow = true; bim.receiveShadow = true; E.scene.add(bim);
+  bim.castShadow = true; bim.receiveShadow = true; for (const o of chunked(bim)) E.scene.add(o);
   // dead trees near the river and canyon
   const treeM = new THREE.MeshStandardMaterial({ color: 0x5a4a3c, roughness: 1 });
   for (let i = 0; i < 70; i++) {
@@ -298,7 +299,49 @@ export function deadTree(r, mat) {
       branch(len * (0.5 + r() * 0.25), rad * 0.55, depth - 1, c);
     }
   };
-  branch(3 + r() * 2.5, 0.22, 3, g); return g;
+  branch(3 + r() * 2.5, 0.22, 3, g);
+  // one mesh per tree instead of one per branch (dozens of draw calls, in every shadow pass too)
+  g.updateMatrixWorld(true); const geos = []; g.traverse(o => { if (o.isMesh) geos.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); });
+  const out = new THREE.Group(); const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = true; m.receiveShadow = true; out.add(m);
+  geos.length = 0; g.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+  return out;
+}
+// merge plain sibling meshes (boxes, posts, cones) that share a material into one mesh: a building made of
+// a hundred planks becomes a handful of draw calls. Groups keep working (moving or hiding a group still
+// moves or hides what was in it); only meshes nobody holds on to are merged. lists: arrays of meshes to fix up.
+const BAKE = new Set(['BoxGeometry', 'CylinderGeometry', 'ConeGeometry']);
+export function bake(root, lists = []) {
+  const parents = new Set(); root.traverse(o => { if (o.isMesh && o.parent && !o.userData.keep) parents.add(o.parent); });
+  for (const par of parents) {
+    const by = new Map();
+    for (const o of par.children) {
+      if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.children.length || o.userData.keep || !BAKE.has(o.geometry.type) || !o.visible) continue;
+      const mt = o.material; if (Array.isArray(mt) || mt.transparent) continue;
+      const k = mt.uuid + o.castShadow + o.receiveShadow + o.frustumCulled + (par.isScene ? '@' + Math.floor(o.position.x / 100) + ',' + Math.floor(o.position.z / 100) : ''); // loose pieces: by map tile, so they still cull
+      let e = by.get(k); if (!e) by.set(k, e = []); e.push(o);
+    }
+    for (const src of by.values()) {
+      if (src.length < 2) continue;
+      const geos = src.map(o => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); });
+      const m = new THREE.Mesh(mergeGeometries(geos), src[0].material); m.castShadow = src[0].castShadow; m.receiveShadow = src[0].receiveShadow; par.add(m);
+      const gone = new Set(src);
+      for (const L of lists) { let hit = false; for (let i = L.length - 1; i >= 0; i--) if (gone.has(L[i])) { L.splice(i, 1); hit = true; } if (hit) L.push(m); }
+      for (const o of src) { par.remove(o); o.geometry.dispose(); }
+      for (const g of geos) g.dispose();
+    }
+  }
+}
+// split a big InstancedMesh into map tiles so the camera and shadow passes can skip the tiles out of view
+export function chunked(im, tile = 150) {
+  const groups = new Map(), m4 = new THREE.Matrix4(), p = new THREE.Vector3(), c = new THREE.Color();
+  for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); const k = Math.floor(p.x / tile) + ',' + Math.floor(p.z / tile); let l = groups.get(k); if (!l) groups.set(k, l = []); l.push(i); }
+  const out = [];
+  for (const ids of groups.values()) {
+    const o = new THREE.InstancedMesh(im.geometry, im.material, ids.length);
+    ids.forEach((id, j) => { im.getMatrixAt(id, m4); o.setMatrixAt(j, m4); if (im.instanceColor) { im.getColorAt(id, c); o.setColorAt(j, c); } });
+    o.castShadow = im.castShadow; o.receiveShadow = im.receiveShadow; o.computeBoundingSphere(); out.push(o);
+  }
+  return out;
 }
 
 // ---------- river water ----------

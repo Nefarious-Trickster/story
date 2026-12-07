@@ -1,6 +1,6 @@
 import { THREE, E } from './engine.js';
 import { A, prop } from './assets.js';
-import { MAP, height, slope, COLLIDERS, pushOut, boxBlocks, boxClearFrac, buildTerrain, buildSky, scatter, buildRiver, triMat, rng, deadTree } from './world.js';
+import { MAP, height, slope, COLLIDERS, pushOut, boxBlocks, boxClearFrac, buildTerrain, buildSky, scatter, buildRiver, triMat, rng, deadTree, bake } from './world.js';
 import { buildRows, wallPush, wallBlocks, wallClearFrac } from './rows.js';
 import { buildLowgate, townBlockers } from './lowgate.js';
 
@@ -20,7 +20,8 @@ export function buildWorld(onStep = () => {}) {
   buildTerrain(); onStep(0.45);
   buildRiver(); scatter(); onStep(0.6);
   buildRows(); onStep(0.8);
-  buildCamp(); buildSalvage(); buildTower(); buildLookout(); buildLowgate(); BLOCKERS.push(...townBlockers()); buildCamp2(); buildStranger(); onStep(1);
+  buildCamp(); buildSalvage(); buildTower(); buildLookout(); buildLowgate(); BLOCKERS.push(...townBlockers()); buildCamp2(); buildStranger();
+  bake(E.scene, [BLOCKERS]); onStep(1);
   E.world.sky = sky;
   return E.world;
 }
@@ -44,6 +45,7 @@ function tent(x, z, yaw, w = 3, l = 3.6, h = 2.1, color = 0xb8a888) {
   return g;
 }
 
+const _fp = new THREE.Vector3();
 export function fire(x, z, shadow = true) {
   const g = new THREE.Group();
   const stones = new THREE.MeshStandardMaterial({ color: 0x6a6460, roughness: 1, flatShading: true });
@@ -60,6 +62,8 @@ export function fire(x, z, shadow = true) {
     const t = E.time;
     flames.forEach((f, i) => { const s = 0.7 + 0.35 * Math.sin(t * (7 + i) + i * 2) + 0.15 * Math.sin(t * 17 + i); f.scale.set(1 - i * 0.12, s, 1 - i * 0.12); f.rotation.y = t * (1 + i * 0.3); f.position.x = Math.sin(t * 3 + i) * 0.06; });
     light.intensity = (24 + 8 * Math.sin(t * 11) + 5 * Math.sin(t * 23)) * (E.fireMul ?? 1);
+    // its shadow is six extra renders of the scene: only redraw it when the camera is close, every other frame
+    if (shadow) { light.shadow.autoUpdate = false; if (E.camera.position.distanceToSquared(light.getWorldPosition(_fp)) < 40 * 40 && ((E.frame & 1) || E.renderEvery)) light.shadow.needsUpdate = true; }
   });
   place(g, x, z); COLLIDERS.push({ x, z, r: 0.8 });
   return g;

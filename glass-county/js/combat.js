@@ -9,10 +9,13 @@ export const TARGETS = new Set(); // anything shootable: {alive, pos, head(), da
 // ---------- effects ----------
 const flashTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,240,200,1)'); gr.addColorStop(0.3, 'rgba(255,170,60,0.8)'); gr.addColorStop(1, 'rgba(255,120,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const puffs = [];
+// muzzle-flash lights live in the scene for good and just switch on and off: adding and removing lights
+// changes the light count, which makes three.js rebuild every lit shader (a hitch on every shot)
+const flashLights = [0, 1].map(() => { const l = new THREE.PointLight(0xffb060, 0, 9, 2); E.scene.add(l); return l; }); let flashI = 0;
 export const fx = {
   flash(p) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.position.copy(p); s.scale.setScalar(0.6); E.scene.add(s);
-    const l = new THREE.PointLight(0xffb060, 18, 9, 2); l.position.copy(p); E.scene.add(l);
+    const l = flashLights[flashI++ % flashLights.length]; l.position.copy(p); l.intensity = 18;
     puffs.push({ o: s, l, t: 0, life: 0.06 });
   },
   tracer(a, b) {
@@ -42,7 +45,7 @@ E.add((dt, rdt) => {
     if (p.v) { p.o.position.addScaledVector(p.v, rdt); if (p.grav) p.v.y -= p.grav * rdt; }
     if (p.grow) p.o.scale.multiplyScalar(1 + p.grow * rdt);
     if (p.o.material && p.fade !== undefined) p.o.material.opacity = (1 - k) * p.fade;
-    if (k >= 1) { E.scene.remove(p.o); if (p.l) E.scene.remove(p.l); p.o.material && p.o.material.dispose(); puffs.splice(i, 1); }
+    if (k >= 1) { E.scene.remove(p.o); if (p.l) p.l.intensity = 0; p.o.material && p.o.material.dispose(); puffs.splice(i, 1); }
   }
   for (const m of fx.marks) { if (m.t.head) m.s.position.copy(m.t.head()); }
 });

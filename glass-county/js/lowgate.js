@@ -56,8 +56,8 @@ function neonBar(parent, color, len, x, y, z, vertical = false, ry = 0) {
   TOWN.neon.push(m); return b;
 }
 function windowPane(parent, w, h, x, y, z) {
-  const m = mats().glass.clone(); const p = box(w, h, 0.06, m, x, y, z, parent); p.castShadow = false;
-  box(w + 0.16, 0.1, 0.12, mats().woodD, x, y - h / 2, z, parent); TOWN.windows.push(m); return p;
+  const m = mats().glass; const p = box(w, h, 0.06, m, x, y, z, parent); p.castShadow = false; // one shared pane material: they all light up together
+  box(w + 0.16, 0.1, 0.12, mats().woodD, x, y - h / 2, z, parent); if (!TOWN.windows.includes(m)) TOWN.windows.push(m); return p;
 }
 
 // a false-front shop: facade faces local +z. side: 1 = south side of the street (faces north/+z), -1 = north side

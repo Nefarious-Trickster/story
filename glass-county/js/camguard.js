@@ -8,10 +8,11 @@ import { ACTORS } from './actor.js';
 import { HORSES } from './horse.js';
 
 const ray = new THREE.Raycaster();
+export const camGuard = { on: true, debug: null, rebuilds: 0, rebuildMs: 0 };
 const tmpM = new THREE.Matrix4(), tmpMesh = new THREE.Mesh(), sph = new THREE.Sphere();
 // Occluders live in a 2D grid of 8 m cells: entry = mesh (+ instance index), world bounding sphere.
 const CS = 8;
-let ents = [], grid = new Map(), insts = [], builtAt = -1e9, builtN = -1, stamp = new Uint32Array(0), stampN = 1;
+let ents = [], grid = new Map(), insts = [], builtAt = -1e9, builtReal = -1e9, builtN = -1, stamp = new Uint32Array(0), stampN = 1;
 const ck = (i, j) => i * 73856093 ^ j * 19349663;
 function put(id, x, z, r) {
   for (let i = Math.floor((x - r) / CS); i <= Math.floor((x + r) / CS); i++) for (let j = Math.floor((z - r) / CS); j <= Math.floor((z + r) / CS); j++) {
@@ -19,6 +20,7 @@ function put(id, x, z, r) {
   }
 }
 function rebuild() {
+  const t0 = performance.now(); camGuard.rebuilds++;
   const roots = new Set(); for (const a of ACTORS) roots.add(a.root); for (const h of HORSES) if (h.root) roots.add(h.root);
   ents = []; grid = new Map(); insts = [];
   E.scene.updateMatrixWorld();
@@ -40,11 +42,14 @@ function rebuild() {
       const id = ents.length; ents.push({ o, i: -1, x: sph.center.x, y: sph.center.y, z: sph.center.z, r: sph.radius }); put(id, sph.center.x, sph.center.z, sph.radius);
     }
   });
-  stamp = new Uint32Array(ents.length); builtAt = E.time;
+  stamp = new Uint32Array(ents.length); builtAt = E.time; builtReal = performance.now(); camGuard.rebuildMs += builtReal - t0;
 }
 function fresh() {
-  const n = E.scene.children.length; if (n !== builtN || E.time - builtAt > 20 || builtAt > E.time) { builtN = n; return rebuild(); }
-  for (const [o, v] of insts) if (o.instanceMatrix.version !== v) return rebuild(); // moving walls
+  // the scene changed (props added or removed): rebuild, but not more than about once a second,
+  // since tracers, dust and sparks come and go all the time
+  const n = E.scene.children.length, since = performance.now() - builtReal;
+  if (builtReal < 0 || builtAt > E.time || ((n !== builtN || E.time - builtAt > 20) && since > 1200)) { builtN = n; return rebuild(); }
+  if (since > 300) for (const [o, v] of insts) if (o.instanceMatrix.version !== v) return rebuild(); // moving walls
 }
 const visible = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 const hits = [];
@@ -86,7 +91,7 @@ export function clearTo(h, c) { const d = c.distanceTo(h); if (d < 0.05) return 
 // ---- the guard ----
 let key = 0; export function newShot() { key++; }
 const G = { key: -1, base: V3(), out: V3(1e9, 0, 0), rot: 0, lift: 0, pull: 0 };
-export const camGuard = { on: true, debug: null };
+
 function rotAbout(p, c, a, lift) { const dx = p.x - c.x, dz = p.z - c.z, cs = Math.cos(a), sn = Math.sin(a); return V3(c.x + dx * cs + dz * sn, p.y + lift, c.z - dx * sn + dz * cs); }
 
 export function guard(look) {
@@ -111,7 +116,15 @@ export function guard(look) {
   const pts = [centre, centre.clone().add(V3(0, -0.55, 0)), ...heads.slice(1, 4)];
   // people who aren't in the shot but stand between the camera and the speaker
   const others = []; for (const a of ACTORS) if (a.root.visible && !subj.has(a) && a.pos.distanceTo(centre) < 16) others.push(a.pos);
-  const byst = c => { for (const p of others) for (let i = 1; i < 10; i++) { const k = i / 10, x = centre.x + (c.x - centre.x) * k, y = centre.y + (c.y - centre.y) * k, z = centre.z + (c.z - centre.z) * k; if (Math.hypot(x - p.x, z - p.z) < 0.4 && y > p.y && y < p.y + 1.9) return true; } return false; };
+  const horses = []; for (const h of HORSES) if (h.root && h.root.visible && h.pos.distanceTo(centre) < 16 && !(h.rider && subj.has(h.rider))) horses.push([h.pos, h.forward()]);
+  const byst = c => {
+    for (let i = 1; i < 10; i++) {
+      const k = i / 10, x = centre.x + (c.x - centre.x) * k, y = centre.y + (c.y - centre.y) * k, z = centre.z + (c.z - centre.z) * k;
+      for (const p of others) if (Math.hypot(x - p.x, z - p.z) < 0.4 && y > p.y && y < p.y + 1.9) return true;
+      for (const [p, f] of horses) { const dx = x - p.x, dz = z - p.z, al = Math.max(-1.1, Math.min(1.6, dx * f.x + dz * f.z)); if (Math.hypot(dx - f.x * al, dz - f.z * al) < 0.5 && y > p.y + 0.4 && y < p.y + 2.2) return true; }
+    }
+    return false;
+  };
   // and the middle of the frame around the main subject (left, right, above)
   const frame = c => { const f = centre.clone().sub(c); const d = f.length(); f.divideScalar(d); const r = V3(f.z, 0, -f.x).normalize(); const w = d * Math.tan(E.camera.fov * Math.PI / 360) * 0.55;
     return [centre.clone().addScaledVector(r, w * 1.4), centre.clone().addScaledVector(r, -w * 1.4), centre.clone().add(V3(0, w, 0))]; };

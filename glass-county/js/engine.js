@@ -8,8 +8,10 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 export { THREE };
 const canvas = document.createElement('canvas');
 document.body.prepend(canvas);
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+// no MSAA on the canvas: the scene is drawn into the composer's targets, so it would only smooth the final full-screen quad
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+const PR_MAX = Math.min(devicePixelRatio, 1.5); let prNow = PR_MAX;
+renderer.setPixelRatio(prNow);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -138,6 +140,18 @@ E.waitReal = (s) => new Promise(res => waiters.push({ t: s, res, real: true }));
 E.until = (fn, timeout = 0) => new Promise(res => { let t = 0; const f = (dt) => { t += dt || 0; if (fn() || (timeout && t >= timeout)) { E.remove(f); res(); } }; E.add(f); }); // optional timeout in game seconds
 
 const clock = new THREE.Clock();
+// dynamic resolution: drop the render scale when frames run long, raise it again when there is headroom
+let frEMA = 16, lastNow = 0, slowFor = 0, fastFor = 0;
+function autoRes() {
+  const now = performance.now(), ms = lastNow ? now - lastNow : 16; lastNow = now;
+  if (E.fixedDt || E.renderEvery || ms > 250) return; // tests, or a tab that was hidden
+  frEMA += (ms - frEMA) * 0.05;
+  if (frEMA > 24) { slowFor += ms; fastFor = Math.min(fastFor, 0); } else if (frEMA < 18.5) { fastFor += ms; slowFor = 0; } else { slowFor = 0; fastFor = Math.min(fastFor, 0); }
+  let pr = prNow;
+  if (slowFor > 1500 && prNow > 0.6) { pr = Math.max(0.6, prNow - 0.15); slowFor = 0; fastFor = -20000; } // don't bounce straight back up
+  else if (fastFor > 8000 && prNow < PR_MAX) { pr = Math.min(PR_MAX, prNow + 0.1); fastFor = 0; }
+  if (pr !== prNow) { prNow = pr; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(pr); composer.setSize(innerWidth, innerHeight); frEMA = 18; }
+}
 function loop() {
   requestAnimationFrame(loop);
   let rdt = Math.min(clock.getDelta(), 0.05); if (E.fixedDt) rdt = E.fixedDt;
@@ -167,6 +181,7 @@ function loop() {
     E.shake *= Math.pow(0.004, rdt);
   }
   E.frame = (E.frame || 0) + 1;
+  autoRes();
   if (!E.renderEvery || E.forceRender || E.frame % E.renderEvery === 0) { composer.render(); E.forceRender = false; }
   input.pressed.clear(); input.mdx = 0; input.mdy = 0;
 }
