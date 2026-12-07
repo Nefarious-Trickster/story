@@ -154,7 +154,8 @@ const SECTIONS = {
     mercy.setPos(s.x + 8.5, s.z + 15.5, Math.PI * 1.2); P.a.setPos(s.x + 11.5, s.z + 14.2, Math.PI * 1.2);
     walkTo(mercy, s.x + 6, s.z + 12, { face: V3(s.x, 0, s.z) });
     walkTo(P.a, s.x + 9, s.z + 11, { face: V3(s.x, 0, s.z) });
-    C.shot({ from: V3(s.x + 14, 2.2, s.z + 18), to: V3(s.x + 12, 4.5, s.z + 16), look: V3(s.x, 3, s.z), dur: 6, fov: 44 });
+    { const g0 = height(s.x, s.z); // far enough back that the slabs read as fallen walls and the pair is in frame
+      C.shot({ from: V3(s.x + 18, g0 + 5, s.z + 27), to: V3(s.x + 16, g0 + 2.6, s.z + 22), lf: V3(s.x + 2, g0 + 2.5, s.z + 4), lt: V3(s.x + 3, g0 + 2, s.z + 6), dur: 6, fov: 44 }); }
     await E.wait(4.2);
     await scene([
       ['mercy', 'Oh. Okay.', { to: 'jody', shot: 'keep' }],

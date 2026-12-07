@@ -106,7 +106,8 @@ export function guard(look) {
     if (Math.hypot(h.x - look.x, h.z - look.z) < 3.2 && Math.abs(h.y - look.y) < 2.6 && h.distanceTo(G.base) > 0.6) { heads.push(h); subj.add(a); }
   }
   // only ordinary character framing: not long-lens or scope views of distant people
-  if (!heads.length || E.camera.fov < 18 || G.base.distanceTo(look) > 14) { G.out.copy(cam); return; }
+  const far = G.base.distanceTo(look); // long shots: only the faces need a clear line, not the whole frame
+  if (!heads.length || E.camera.fov < 18 || far > 45) { G.out.copy(cam); return; }
   heads.sort((p, q) => p.distanceTo(look) - q.distanceTo(look));
   // nothing moved since last frame: keep last answer
   let sig = G.base.x * 7.1 + G.base.y * 3.3 + G.base.z * 5.7 + look.x * 1.9 + look.y * 2.3 + look.z * 4.1; for (const h of heads) sig += Math.round(h.x * 12) * 1.3 + Math.round(h.y * 12) * 2.9 + Math.round(h.z * 12) * 3.7;
@@ -128,7 +129,7 @@ export function guard(look) {
   // and the middle of the frame around the main subject (left, right, above)
   const frame = c => { const f = centre.clone().sub(c); const d = f.length(); f.divideScalar(d); const r = V3(f.z, 0, -f.x).normalize(); const w = d * Math.tan(E.camera.fov * Math.PI / 360) * 0.55;
     return [centre.clone().addScaledVector(r, w * 1.4), centre.clone().addScaledVector(r, -w * 1.4), centre.clone().add(V3(0, w, 0))]; };
-  const test = c => ({ clear: !byst(c) && pts.every(h => clearTo(h, c)) && frame(c).every(q => clearTo(q, c)) });
+  const test = c => ({ clear: !byst(c) && pts.every(h => clearTo(h, c)) && (far > 14 || frame(c).every(q => clearTo(q, c))) });
   let c = rotAbout(G.base, centre, G.rot, G.lift); let r = test(c);
   const now = performance.now();
   if (!r.clear && now - (G.searchAt || 0) > 500) {

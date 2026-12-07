@@ -69,8 +69,10 @@ export const C = {
     return new Promise(res => {
       shotFn = (dt, rdt) => {
         t += o.real ? rdt : dt; const k = ez(clamp(t / dur, 0, 1));
+        // moving endpoints (functions) are read every frame, so a tracking shot keeps up with people walking
+        const a0 = typeof o.from === 'function' ? o.from() : p0, b0 = typeof (o.lf ?? o.look) === 'function' ? (o.lf ?? o.look)() : l0;
         const p1 = v(o.to ?? o.from), l1 = v(o.lt ?? o.look ?? o.lf);
-        E.camera.position.lerpVectors(p0, p1, k); camLook.lerpVectors(l0, l1, k);
+        E.camera.position.lerpVectors(a0, p1, k); camLook.lerpVectors(b0, l1, k);
         E.camera.fov = f0 + (f1 - f0) * k; E.camera.updateProjectionMatrix();
         if (o.hand) { const s = o.hand; E.camera.position.x += Math.sin(E.time * 0.9) * 0.03 * s; E.camera.position.y += Math.sin(E.time * 1.3) * 0.02 * s; }
         E.camera.lookAt(camLook);
