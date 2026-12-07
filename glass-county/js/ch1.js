@@ -370,7 +370,12 @@ const SECTIONS = {
     AU.setMood('tension');
     const stop = rideAlong(mHorse, P, -1, 2);
     timeTo(19.6, 50);
-    await waitNear(V3(-180, 0, -630), 22);
+    // out onto the Flats: a light to ride for, and anywhere well clear of the gate counts
+    const rmM = marker(V3(-180, 0, -630));
+    C.hint('Ride north, away from the walls. Head for the light.', 7);
+    window.__goal = V3(-180, 0, -630);
+    await E.until(() => { const q = P.mounted ? P.mounted.pos : P.a.pos; return Math.hypot(q.x + 180, q.z + 630) < 40 || Math.hypot(q.x + 124, q.z + 760) > 115; });
+    window.__goal = null; rmM();
     // look back at the Rows from the Flats
     await cutIn();
     P.autoRide = () => ({ speed: 0, turn: 0 }); await E.until(() => dime.speed < 0.5);
