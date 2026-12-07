@@ -8,7 +8,7 @@ import { Mover } from './nav.js';
 import { AU } from './audio.js';
 import { C } from './cine.js';
 import { G } from './combat.js';
-import { STORY, SAVE } from './story.js';
+import { STORY, SAVE, CHAPTERS, reached, jumpTo } from './story.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -38,16 +38,36 @@ start();
   $('loadtxt').textContent = ''; $('load').style.display = 'none';
   const pb = $('play'); pb.disabled = false; pb.textContent = (SAVE.get().chapter || SAVE.get().cp1) ? 'New game' : 'Play';
   if (SAVE.get().chapter || SAVE.get().cp1) { $('cont').style.display = ''; }
+  if (sessionStorage.getItem('gc.jump')) { $('cont').textContent = 'Start Chapter ' + sessionStorage.getItem('gc.jump'); sessionStorage.removeItem('gc.jump'); }
   if (sessionStorage.getItem('gc.retry')) { sessionStorage.removeItem('gc.retry'); $('cont').textContent = 'Retry from checkpoint'; $('cont').style.display = ''; pb.style.display = 'none'; }
   if (Q.get('test')) { $('menu').classList.add('off'); $('fade').style.opacity = 0; window.__READY = true; return; }
   window.__READY = true;
+  let started = false;
   const go = async (fresh) => {
+    // a second start (from the end screen) gets a clean page: the old chapter's world is still loaded
+    if (started) { if (fresh) SAVE.set({ chapter: 0, cp1: 0, honor: 0, flags: {} }); sessionStorage.setItem('gc.jump', CHAPTERS[SAVE.get().chapter || 0][0]); location.reload(); return; }
+    started = true;
     AU.init(); $('menu').classList.add('off'); E.wantLock = true;
     try { E.canvas.requestPointerLock(); } catch (_) {}
     if (fresh) SAVE.set({ chapter: 0, cp1: 0, honor: 0, flags: {} });
     await STORY.run(SAVE.get().chapter || 0);
   };
   pb.onclick = () => go(true); $('cont').onclick = () => go(false);
+  // chapter select: any chapter this save has reached
+  const cb = $('chap'), cs = $('chsel');
+  if (reached() > 0 && pb.style.display !== 'none') cb.style.display = '';
+  const showPick = on => { $('menu').classList.toggle('pick', on); cs.classList.toggle('on', on); };
+  cb.onclick = () => {
+    cs.innerHTML = ''; const top = reached();
+    CHAPTERS.forEach(([n, t], i) => {
+      const r = document.createElement('div'); r.className = 'row' + (i > top ? ' lock' : '');
+      const k = document.createElement('i'); k.textContent = n; r.appendChild(k); r.appendChild(document.createTextNode(i > top ? '—' : t));
+      if (i <= top) r.onclick = () => { showPick(false); jumpTo(i); go(false); };
+      cs.appendChild(r);
+    });
+    const b = document.createElement('div'); b.className = 'back'; b.textContent = 'Back'; b.onclick = () => showPick(false); cs.appendChild(b);
+    showPick(true);
+  };
 })();
 
 // pause

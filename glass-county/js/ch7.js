@@ -227,6 +227,7 @@ const SECTIONS = {
     stand(P.a, D.x + 1.2, D.z, V3(D.x + 10, 0, D.z), 'Crouch_Idle_Loop');
     if (withTeo()) stand(teo, D.x - 1.0, D.z + 0.8, V3(D.x + 10, 0, D.z), 'Crouch_Idle_Loop');
     SMOKE.on = true;
+    if (first) await C.card('CHAPTER VII', 'Clearance', '', 3.2);
     C.shot({ from: V3(D.x + 7, y0 + 0.5, D.z - 4), look: V3(D.x + 0.5, y0 + 0.6, D.z), dur: 6, fov: 44 });
     await C.fade(0, 2); await E.wait(1);
     P.a.play('Idle_Loop', { fade: 0.4 }); await walkTo(P.a, D.x + 4.5, D.z - 0.4, { speed: 1.0 });

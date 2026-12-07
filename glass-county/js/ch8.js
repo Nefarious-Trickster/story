@@ -132,6 +132,7 @@ const SECTIONS = {
     const Fp = SPOTS.campFire;
     dime.root.visible = true; dime.setPos(CAMPC.x - 18, CAMPC.z - 6, 1.4);
     stand(P.a, Fp.x - 1.6, Fp.z + 1.4, Fp);
+    if (first) await C.card('CHAPTER VIII', 'The Last Row', '', 3.2);
     stand(CAST.hettie, Fp.x + 1.4, Fp.z + 0.6, P.a.pos);
     if (mercyHere()) { stand(CAST.mercy, Fp.x - 3.4, Fp.z - 1.8, Fp); CAST.mercy.hold('SniperRifle_1'); }
     if (kettHere()) { stand(CAST.kett, Fp.x + 3.6, Fp.z - 2.4, Fp); CAST.kett.hold('Revolver_3'); }
