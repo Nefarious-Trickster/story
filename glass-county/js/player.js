@@ -67,7 +67,7 @@ export class Player {
     if (sl < 1.3 || this.speed < 0.01) { p.x = nx; p.z = nz; }
     if (this.cover) { const c = this.cover; const d = Math.hypot(p.x - c.x, p.z - c.z); if (d > 1.6 || mag > 0.2 && !aiming) this.leaveCover(); }
     E.world.collide(p, 0.32);
-    p.y = E.world.height(p.x, p.z);
+    p.y = E.world.height(p.x, p.z) + (this.yOff || 0); // yOff: scripts lift or lower her (a ladder, a drain)
     // facing: toward movement, or toward camera when aiming
     let back = false;
     if (aiming) {
@@ -214,10 +214,10 @@ export class Player {
     const D = this.dl, I = E.input;
     if (!D.unlocked) return;
     if (!D.on) {
-      D.meter = Math.min(1, D.meter + dt * 0.045 * (this.dlRecharge || 1));
+      D.meter = Math.min(1, D.meter + dt * 0.045 * (this.dlRecharge || 1) * (this.dlFree ? 20 : 1));
       if (play && this.armed && E.hit('deadline') && D.meter > 0.25 && this.canShoot) { D.on = true; D.marks = []; E.slowScale = 0.18; E.slowT = 99; E.stillOn = true; AU.deadline(true); this.dlRelease = false; }
     } else {
-      D.meter -= E.rdt * 0.16;
+      D.meter -= E.rdt * 0.16 * (this.dlFree ? 0 : 1); // dlFree: someone else is paying for it
       if (E.hit('mark') && D.marks.length < 6) { const t = this.pickTarget(); if (t) { D.marks.push(t); AU.mark(); fx.mark(t); } }
       if (!E.held('deadline') || D.meter <= 0 || !play) this.endDeadline(play);
     }

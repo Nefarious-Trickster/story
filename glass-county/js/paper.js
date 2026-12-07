@@ -20,8 +20,10 @@ export function paperBG(ctx, W, H, lines = true) {
   for (let i = 0; i < 2500; i++) { ctx.fillStyle = `rgba(120,100,70,${Math.random() * 0.06})`; ctx.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
   if (lines) { ctx.strokeStyle = 'rgba(90,120,160,0.25)'; ctx.lineWidth = 1; for (let y = 40; y < H; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
 }
+export const PAGES = {}; // pages added by later chapters: i -> draw(ctx, W, H)
 export function drawPage(i) {
-  const W = 640, H = 460; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d'); paperBG(ctx, W, H);
+  const W = 640, H = 460; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d'); paperBG(ctx, W, H, !PAGES[i]);
+  if (PAGES[i]) { PAGES[i](ctx, W, H); return cv; }
   if (i === 0) { // a corridor between walls, one-point perspective, a strip of light along the top
     const vx = W * 0.52, vy = H * 0.42;
     for (const s of [-1, 1]) {
@@ -64,7 +66,7 @@ export function drawPage(i) {
   return cv;
 }
 // ---------- Chapter V paper ----------
-function ink(ctx, txt, x, y, font, a = 0.82, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = font; ctx.fillStyle = `rgba(30,28,40,${a})`; ctx.fillText(txt, 0, 0); ctx.restore(); }
+export function ink(ctx, txt, x, y, font, a = 0.82, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = font; ctx.fillStyle = `rgba(30,28,40,${a})`; ctx.fillText(txt, 0, 0); ctx.restore(); }
 function sketchHorse(ctx, x, y, s, flip = 1) { // a quick side-on horse in pencil, the way a kid draws one he's looked at a lot
   const P = (pts, w, a) => pencil(ctx, pts.map(([u, v]) => [x + u * s * flip, y + v * s]), w, a);
   P([[-40, -30], [30, -32], [44, -44], [58, -60], [70, -56], [66, -46], [52, -34], [46, -14], [36, -4], [-34, -2], [-46, -16], [-40, -30]], 1.8, 0.8);

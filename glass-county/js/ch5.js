@@ -550,11 +550,7 @@ const SECTIONS = {
     if (cairn) E.scene.remove(cairn); E.scene.remove(lamp);
     await C.card('', 'END OF CHAPTER V', '', 4);
     SAVE.set({ chapter: 5, cp5: 0 });
-    await C.fade(0, 0.1); C.letterbox(false);
-    document.getElementById('menu').classList.remove('off');
-    document.querySelector('#menu .tag').textContent = 'Chapter VI is being built. Thanks for playing this far.';
-    document.getElementById('play').textContent = 'Start over'; document.getElementById('cont').style.display = 'none';
-    await new Promise(() => {});
+    C.letterbox(false);
   },
 };
 

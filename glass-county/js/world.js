@@ -310,12 +310,13 @@ export function deadTree(r, mat) {
 // a hundred planks becomes a handful of draw calls. Groups keep working (moving or hiding a group still
 // moves or hides what was in it); only meshes nobody holds on to are merged. lists: arrays of meshes to fix up.
 const BAKE = new Set(['BoxGeometry', 'CylinderGeometry', 'ConeGeometry']);
-export function bake(root, lists = []) {
-  const parents = new Set(); root.traverse(o => { if (o.isMesh && o.parent && !o.userData.keep) parents.add(o.parent); });
+export function bake(root, lists = [], only = null) { // only: a set of objects (or their parents) to limit it to
+  const ok = o => !only || only.has(o) || only.has(o.parent);
+  const parents = new Set(); root.traverse(o => { if (o.isMesh && o.parent && !o.userData.keep && ok(o)) parents.add(o.parent); });
   for (const par of parents) {
     const by = new Map();
     for (const o of par.children) {
-      if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.children.length || o.userData.keep || !BAKE.has(o.geometry.type) || !o.visible) continue;
+      if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.children.length || o.userData.keep || !BAKE.has(o.geometry.type) || !o.visible || !ok(o)) continue;
       const mt = o.material; if (Array.isArray(mt) || mt.transparent) continue;
       const k = mt.uuid + o.castShadow + o.receiveShadow + o.frustumCulled + (par.isScene ? '@' + Math.floor(o.position.x / 100) + ',' + Math.floor(o.position.z / 100) : ''); // loose pieces: by map tile, so they still cull
       let e = by.get(k); if (!e) by.set(k, e = []); e.push(o);

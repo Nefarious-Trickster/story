@@ -173,7 +173,7 @@ export function setBeacons(color) { ROWS.beaconMat.color.set(color); if (ROWS.st
 // ---------- collision ----------
 // push a circle (p, rad) out of nearby walls; returns true if hit
 export function wallPush(p, rad) {
-  if (Math.max(Math.abs(p.x), Math.abs(p.z)) < MAP.inner - CELL * 2) return false;
+  { const m = Math.max(Math.abs(p.x), Math.abs(p.z)); if (m < MAP.inner - CELL * 2 || m > MAP.half + 40) return false; } // outside the Basin altogether (Meridian): no Rows
   let hit = false;
   const lim = MAP.rim - 3 - rad;
   if (p.x > lim) { p.x = lim; hit = true; } if (p.x < -lim) { p.x = -lim; hit = true; }
@@ -208,6 +208,7 @@ export function nearWalls(x, z, R) {
 // line of sight test through walls (2D, sampled)
 export function wallBlocks(a, b) {
   if (Math.max(Math.abs(a.x), Math.abs(a.z), Math.abs(b.x), Math.abs(b.z)) < MAP.inner - CELL) return false;
+  if (Math.min(Math.max(Math.abs(a.x), Math.abs(a.z)), Math.max(Math.abs(b.x), Math.abs(b.z))) > MAP.half + 40) return false;
   const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 2), p = new THREE.Vector3();
   for (let s = 1; s < n; s++) {
     p.lerpVectors(a, b, s / n); if (p.y > WALL_H) continue;

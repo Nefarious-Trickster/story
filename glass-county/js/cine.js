@@ -175,7 +175,7 @@ E.add((dt, rdt) => C.update(dt, rdt));
 E.preRender = () => guard(camLook);
 
 // soft key light that rides with the camera during cutscenes so faces read in shade and at night
-const fill = new THREE.PointLight(0xffe6cc, 0, 14, 1.6); E.scene.add(fill); let fillK = 0;
+const fill = new THREE.PointLight(0xffe6cc, 0, 14, 1.6); fill.userData.keep = true; E.scene.add(fill); let fillK = 0;
 E.add((dt, rdt) => {
   fillK += ((E.camMode === 'cine' ? 1 : 0.35) - fillK) * Math.min(1, rdt * 3);
   // sit the light between camera and subject, nearer the subject, so a shoulder in the foreground doesn't blow out

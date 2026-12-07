@@ -2,7 +2,7 @@
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // open-string guitar voicings (D modal), bass + 4 notes
 const CH = { D: [38, 50, 57, 62, 66], G: [43, 50, 55, 59, 62], A: [45, 52, 57, 61, 64], Bm: [47, 50, 54, 59, 62], Em: [40, 52, 55, 59, 64], C: [36, 48, 55, 60, 64], F: [41, 48, 53, 57, 60], Dm: [38, 50, 57, 62, 65] };
-const PROG = { ride: ['D', 'D', 'G', 'D', 'Bm', 'G', 'A', 'A'], camp: ['G', 'D', 'Em', 'C', 'G', 'D', 'C', 'D'], rows: ['Dm', 'Dm', 'F', 'Dm'], tension: ['Dm', 'Dm', 'Dm', 'C'], combat: ['Dm', 'Dm', 'C', 'Dm', 'F', 'C', 'Dm', 'Dm'] };
+const PROG = { ride: ['D', 'D', 'G', 'D', 'Bm', 'G', 'A', 'A'], camp: ['G', 'D', 'Em', 'C', 'G', 'D', 'C', 'D'], rows: ['Dm', 'Dm', 'F', 'Dm'], tension: ['Dm', 'Dm', 'Dm', 'C'], city: ['Dm', 'F', 'C', 'Dm', 'Dm', 'F', 'C', 'C'], combat: ['Dm', 'Dm', 'C', 'Dm', 'F', 'C', 'Dm', 'Dm'] };
 
 export const AU = {
   ctx: null, ready: false, mood: 'none', vol: { music: 0.5, sfx: 0.9 },
@@ -75,6 +75,11 @@ export const AU = {
       if (b === 8 && bar % 2) this.tone(t, mtof(ch[2] + 24), 3, 0.012, 'sine', this.music, 0.8, 0.8);
       if (m === 'tension' && b % 8 === 0) this.kick(t, 0.22);
       if (m === 'rows' && b === 4 && bar % 3 === 0) this.pluck(t, ch[3] + 12, 0.05, 3, 1);
+    } else if (m === 'city') {
+      if (b === 0) { this.pad(t, [ch[0] + 12, ch[1] + 12, ch[2] + 12], 4.3, 0.016, 700); this.bass(t, ch[0] - 12, 3.6, 0.09); }
+      if (b % 2 === 0) this.tone(t, mtof(ch[0] + 24), 0.09, 0.006, 'square', this.music, 0.6, 0.004);
+      if ((b === 6 || b === 13) && bar % 2) this.tone(t, mtof(ch[3] + 24), 1.6, 0.012, 'triangle', this.music, 0.8, 0.02);
+      if (b === 8) this.kick(t, 0.12);
     } else if (m === 'combat') {
       if (b % 4 === 0) this.kick(t, 0.42);
       if (b === 4 || b === 12) this.noise(t, 0.12, 1800, 0.8, 0.12, 'bandpass', this.music, 0.15);
@@ -143,5 +148,15 @@ export const AU = {
   heart() { if (!this.ready) return; const t = this.ctx.currentTime; this.kick(t, 0.25); this.kick(t + 0.18, 0.15); },
   tick2() { if (!this.ready) return; const t = this.ctx.currentTime; this.tone(t, 1200, 0.04, 0.03, 'sine', null, 0.1, 0.002); },
   crackle(v) { if (!this.ready || Math.random() > 0.3) return; const t = this.ctx.currentTime; this.noise(t, 0.02, 2500 + Math.random() * 2000, 3, 0.05 * v, 'bandpass', null, 0.05); },
+  // a loop of noise for rain on hard ground; amt 0..1, set over a second or so
+  rain(amt) {
+    if (!this.ready) return; const C = this.ctx;
+    if (!this.rainG) { const s = C.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true; const hp = C.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000; const g = C.createGain(); g.gain.value = 0; s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(this.sfxBus); s.start(); this.rainG = g; this.rainLP = lp; }
+    this.rainG.gain.setTargetAtTime(0.11 * amt, C.currentTime, 0.6); this.rainLP.frequency.setTargetAtTime(amt < 0.5 ? 1800 : 7000, C.currentTime, 0.6);
+  },
+  train(d = 0, pan = 0) { if (!this.ready) return; const t = this.ctx.currentTime, a = this.att(d * 0.25); this.noise(t, 0.5, 160, 0.6, 0.2 * a, 'lowpass', null, 0.3, pan, 0.2); this.noise(t + 0.1, 0.3, 2400, 4, 0.02 * a, 'bandpass', null, 0.3, pan); },
+  alarm() { if (!this.ready) return; const t = this.ctx.currentTime; for (let k = 0; k < 2; k++) { const o = this.tone(t + k * 0.5, 620, 0.42, 0.035, 'square', null, 0.4, 0.02); o.frequency.linearRampToValueAtTime(880, t + k * 0.5 + 0.4); } },
+  splash(v = 1) { if (!this.ready) return; const t = this.ctx.currentTime; this.noise(t, 0.18, 900 + Math.random() * 500, 0.8, 0.05 * v, 'bandpass', null, 0.2); },
+  beep(ok = true) { if (!this.ready) return; const t = this.ctx.currentTime; this.tone(t, ok ? 1320 : 330, 0.12, 0.05, 'sine', null, 0.1, 0.003); if (ok) this.tone(t + 0.13, 1760, 0.1, 0.04, 'sine', null, 0.1, 0.003); },
   muffle(on) { if (!this.ready) return; this.lp.frequency.setTargetAtTime(on ? 900 : 20000, this.ctx.currentTime, 0.3); },
 };

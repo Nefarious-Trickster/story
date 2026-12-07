@@ -11,7 +11,7 @@ const flashTex = (() => { const c = document.createElement('canvas'); c.width = 
 const puffs = [];
 // muzzle-flash lights live in the scene for good and just switch on and off: adding and removing lights
 // changes the light count, which makes three.js rebuild every lit shader (a hitch on every shot)
-const flashLights = [0, 1].map(() => { const l = new THREE.PointLight(0xffb060, 0, 9, 2); E.scene.add(l); return l; }); let flashI = 0;
+const flashLights = [0, 1].map(() => { const l = new THREE.PointLight(0xffb060, 0, 9, 2); l.userData.keep = true; E.scene.add(l); return l; }); let flashI = 0;
 export const fx = {
   flash(p) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.position.copy(p); s.scale.setScalar(0.6); E.scene.add(s);
@@ -95,7 +95,7 @@ export class Gunman {
   get pos() { return this.a.pos; }
   head() { return this.a.headPos(); }
   update(dt) {
-    if (!this.alive) return; const P = G.player; if (!P || !P.alive || E.camMode !== 'follow' || this.frozen) { this.a.playLower(this.cover ? 'Crouch_Idle_Loop' : 'Pistol_Idle_Loop'); return; }
+    if (!this.alive || this.scripted) return; const P = G.player; if (!P || !P.alive || E.camMode !== 'follow' || this.frozen) { this.a.playLower(this.cover ? 'Crouch_Idle_Loop' : 'Pistol_Idle_Loop'); return; }
     const pp = P.mounted ? P.mounted.pos : P.a.pos; const d = this.a.dist(pp);
     const eye = this.a.headPos(); const pe = P.a.headPos();
     const sees = !E.world.blocks(eye, pe);

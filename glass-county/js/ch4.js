@@ -1176,3 +1176,8 @@ function tunnelLights(on) {
   BUILD.stripM.color.set(on ? 0xe8f0e8 : 0x1a1c1c);
   BUILD.lights.forEach(l => { l.intensity = on ? 40 : 0; });
 }
+// Chapter VI comes back to the door: build what's needed of the west Rows if this session hasn't.
+export function bastion() {
+  if (!BUILD.door) prepRows();
+  return { BUILD, DOOR, BAST, bay: () => { bayShepherds(); return baySh; }, dropBay: () => disposeShepherds(baySh), wake, tunnelLights };
+}
