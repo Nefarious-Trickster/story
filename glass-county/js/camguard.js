@@ -89,7 +89,8 @@ export function guard(look) {
     if (!a.root.visible || !a.headPos) continue; const h = a.headPos();
     if (Math.hypot(h.x - look.x, h.z - look.z) < 3.2 && Math.abs(h.y - look.y) < 2.6 && h.distanceTo(G.base) > 0.6) heads.push(h);
   }
-  if (!heads.length) { G.out.copy(cam); return; }
+  // only ordinary character framing: not long-lens or scope views of distant people
+  if (!heads.length || E.camera.fov < 18 || G.base.distanceTo(look) > 14) { G.out.copy(cam); return; }
   heads.sort((p, q) => p.distanceTo(look) - q.distanceTo(look));
   // nothing moved since last frame: keep last answer
   let sig = G.base.x * 7.1 + G.base.y * 3.3 + G.base.z * 5.7 + look.x * 1.9 + look.y * 2.3 + look.z * 4.1; for (const h of heads) sig += Math.round(h.x * 12) * 1.3 + Math.round(h.y * 12) * 2.9 + Math.round(h.z * 12) * 3.7;

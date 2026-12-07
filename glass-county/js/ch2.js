@@ -9,6 +9,8 @@ import { Biker, BIKES } from './vehicles.js';
 import { TOWN } from './lowgate.js';
 import { LOOK } from './looks.js';
 import { SAVE } from './story.js';
+import { free } from './nav.js';
+import { clearTo } from './camguard.js';
 
 const CPS = ['briefing', 'ride', 'street', 'saloon', 'debt', 'scout', 'dusk', 'meet', 'raid', 'crate', 'chase', 'home'];
 let S, P, dime, mercy, mHorse, crew = {};
@@ -364,7 +366,7 @@ const SECTIONS = {
     const y = TOWN.yard;
     if (first) { SKY.tod = 17.0; townsfolk(12); P.canShoot = false; P.a.setPos(TOWN.saloon.door.x, TOWN.saloon.door.z, 0); mercy.setPos(TOWN.saloon.door.x + 1.2, TOWN.saloon.door.z, 0); hideCrew(true); hideCamp(true); }
     timeTo(17.9, 200);
-    const vp = V3(y.x + 62, 0, y.z - 46);
+    const vp = V3(y.x + 85, 0, y.z - 50); // a spot that actually looks over the fence
     const guards = yardGuards(false);
     const stopF = followMe(mercy, 2.6);
     C.hint('You can whistle for Dime with {whistle}.', 5);
@@ -373,22 +375,29 @@ const SECTIONS = {
     stopF();
     await cutIn();
     P.mounted && P.dismount();
+    // settle on the nearby spot with the clearest view of the guards (the ground dips here and there)
+    { const heads = guards.map(g => g.a.headPos()); let best = null, bs = -1e9;
+      for (let rr = 0; rr <= 30; rr += 3) for (let k = 0; k < (rr ? 12 : 1); k++) {
+        const x = vp.x + Math.cos(k / 12 * Math.PI * 2) * rr, z = vp.z + Math.sin(k / 12 * Math.PI * 2) * rr; if (!free(x, z, 0.5)) continue;
+        const eye = V3(x, E.world.height(x, z) + 1.05, z); const seen = heads.filter(h => clearTo(h, eye)).length;
+        const sc = seen * 10 - rr * 0.05 + eye.y * 0.1; if (sc > bs) { bs = sc; best = [x, z]; } }
+      if (best) { vp.x = best[0]; vp.z = best[1]; } }
     P.a.setPos(vp.x, vp.z, Math.atan2(y.x - vp.x, y.z - vp.z)); P.a.play('Crouch_Idle_Loop');
     mercy.setPos(vp.x + 1.4, vp.z - 0.6, Math.atan2(y.x - vp.x, y.z - vp.z)); mercy.play('Crouch_Idle_Loop');
     C.shot({ from: () => mercy.headPos().add(V3(1.2, 0.3, -1.2)), look: V3(y.x, 4, y.z), dur: 4, fov: 40 });
     await E.wait(2);
     // through Mercy's scope
-    scope(true);
+    scope(true); P.a.root.visible = false; mercy.root.visible = false; // the scope view: no heads or shoulders in it
     const tg = guards.map(g => g.a);
-    C.shot({ from: mercy.headPos(), look: () => tg[0].headPos(), dur: 3, fov: 9 });
+    C.shot({ from: mercy.headPos(), look: () => tg[0].headPos(), dur: 3, fov: 6 });
     await scene([
       ['mercy', 'Two on the gate.', { who: 'Mercy', shot: 'keep' }],
-      async () => { C.shot({ from: mercy.headPos(), look: () => tg[2].headPos(), dur: 2, fov: 9 }); },
+      async () => { C.shot({ from: mercy.headPos(), look: () => tg[2].headPos(), dur: 2, fov: 6 }); },
       ['jody', 'Two walking.', { who: 'Jody', shot: 'keep' }],
       async () => { C.shot({ from: mercy.headPos(), look: () => TOWN.liftPlat.getWorldPosition(V3()).add(V3(0, 1.4, 0)), dur: 2, fov: 11 }); },
       ['mercy', 'One… no, two up on the platform. Okay. Six. She was right.', { who: 'Mercy', shot: 'keep' }],
     ], { ambient: false });
-    scope(false);
+    scope(false); P.a.root.visible = true; mercy.root.visible = true;
     P.a.faceNow(mercy.pos); mercy.faceNow(P.a.pos);
     await scene([
       ['jody', 'Fence is bad on the north side.', { to: 'mercy', shot: 'two', cam: { dist: 3.2 } }],
