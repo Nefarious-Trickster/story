@@ -136,7 +136,7 @@ export class Player {
     if (play && E.hit('reload')) this.reload();
     if (play && E.hit('holster') && this.canShoot) this.draw(!this.armed);
   }
-  whistle() { AU.whistle(); C.toast('You whistle for Dime.', 2); const h = this.horse; if (h && h.dist(this.a) > 6) h.called = this.a; }
+  whistle() { AU.whistle(); if (this.noHorse) { C.toast('Dime\'s not here.', 2); return; } C.toast('You whistle for Dime.', 2); const h = this.horse; if (h && h.dist(this.a) > 6) h.called = this.a; }
   // ---------- camera ----------
   camUpdate(dt) {
     const a = this.a, cam = E.camera;

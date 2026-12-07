@@ -154,13 +154,13 @@ function poolUpdate(dt) {
 }
 // Jody's lamp: on in the dark places
 function torchUpdate() {
-  const P = G.player; if (P && OUT.torchOn) { const a = P.a; OUT.torch.position.set(a.pos.x + Math.sin(a.yaw) * 0.6 - Math.cos(a.yaw) * 0.3, a.pos.y + 1.1, a.pos.z + Math.cos(a.yaw) * 0.6 + Math.sin(a.yaw) * 0.3); OUT.torch.intensity = 9 * (0.95 + Math.random() * 0.05); } else OUT.torch.intensity = 0;
+  const P = G.player; if (P && OUT.torchOn) { const a = P.a; const k = E.camMode === 'cine' ? 1.6 : 1.1; OUT.torch.position.set(a.pos.x + Math.sin(a.yaw) * k - Math.cos(a.yaw) * 0.3, a.pos.y + 1.55, a.pos.z + Math.cos(a.yaw) * k + Math.sin(a.yaw) * 0.3); OUT.torch.intensity = (E.camMode === 'cine' ? 3.5 : 6.5) * (0.95 + Math.random() * 0.05); } else OUT.torch.intensity = 0;
 }
 
 // ---------- atmosphere per place ----------
 const ATMO = {
   tunnel: { fog: 0x060708, dens: 0.045, hemi: [0x3a4048, 0x101010, 0.12], sun: 0, hor: 0x060708, zen: 0x020203 },
-  city: { fog: 0x2c2836, dens: 0.0105, hemi: [0x6a6a96, 0x3a3044, 0.95], sun: 0.25, hor: 0x3a3244, zen: 0x08080e },
+  city: { fog: 0x2c2836, dens: 0.0105, hemi: [0x7a7aa8, 0x4a3c50, 1.65], sun: 0.25, hor: 0x3a3244, zen: 0x08080e },
   inside: { fog: 0x0e0f12, dens: 0.012, hemi: [0x8a8c90, 0x302c2a, 0.42], sun: 0, hor: 0x0e0f12, zen: 0x050506 },
 };
 function atmoUpdate() {
@@ -171,7 +171,7 @@ function atmoUpdate() {
   const u = S.skyMat.uniforms; u.uHor.value.set(a.hor); u.uZen.value.set(a.zen); u.uNight.value = 0; u.uCity.value = 0; S.moon.visible = false;
 }
 export function setMode(m, sub = null) {
-  OUT.mode = m; OUT.sub = sub;
+  OUT.mode = m; OUT.sub = sub; if (G.player) G.player.noHorse = !!m;
   if (m === 'city') { E.bloom.strength = 0.75; E.bloom.threshold = 0.82; AU.rain(1); AU.windAmt = 0.02; }
   else if (m) { E.bloom.strength = 0.45; E.bloom.threshold = 0.86; AU.rain(m === 'inside' ? 0.25 : 0.1); AU.windAmt = 0.01; }
   else { E.bloom.strength = 0.35; E.bloom.threshold = 0.9; AU.rain(0); AU.windAmt = 0.05; }
@@ -502,7 +502,15 @@ function buildHT(x0, z0, x1, z1) {
   for (let k = 0; k <= 6; k++) { const z = tz0 + (tz1 - tz0) * k / 6; box(0.15, 160, 0.15, fin, tx0 - 0.1, 80, z); }
   sign('HALVORSEN-TEAGUE', tx0 - 0.3, 120, (tz0 + tz1) / 2, -Math.PI / 2, { color: '#e8f4ff', sw: 40, logo: true, fog: false, bright: 1.6, lamp: false });
   // the lobby: lit glass at street level, doors that won't open for us
-  const lob = new THREE.Mesh(new THREE.PlaneGeometry(tz1 - tz0 - 4, 5), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xd8e8f0).multiplyScalar(0.8) })); lob.position.set(tx0 - 0.08, 2.6, (tz0 + tz1) / 2); lob.rotation.y = -Math.PI / 2; E.scene.add(lob);
+  const lobT = canvas(512, 128, (c, W, H) => { // a lit lobby seen through glass: ceiling strip, columns, a desk
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#c8d4dc'); g.addColorStop(0.12, '#6a7880'); g.addColorStop(0.7, '#3a4248'); g.addColorStop(1, '#22282c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#e8f0f4'; c.fillRect(0, 6, W, 5);
+    for (let x = 20; x < W; x += 64) { c.fillStyle = '#1a2024'; c.fillRect(x, 12, 9, H); c.fillStyle = '#56626a'; c.fillRect(x + 9, 12, 2, H); }
+    c.fillStyle = '#14181a'; c.fillRect(200, 84, 110, 44); c.fillStyle = '#8a9aa2'; c.fillRect(200, 84, 110, 3);
+    c.fillStyle = 'rgba(255,255,255,0.08)'; for (let x = 0; x < W; x += 32) c.fillRect(x, 0, 1, H);
+  });
+  lobT.wrapS = THREE.RepeatWrapping; lobT.repeat.set(Math.max(1, Math.round((tz1 - tz0 - 4) / 18)), 1);
+  const lob = new THREE.Mesh(new THREE.PlaneGeometry(tz1 - tz0 - 4, 5), new THREE.MeshBasicMaterial({ map: lobT, color: new THREE.Color(1, 1, 1).multiplyScalar(0.62) })); lob.position.set(tx0 - 0.08, 2.6, (tz0 + tz1) / 2); lob.rotation.y = -Math.PI / 2; E.scene.add(lob);
   lamp(V3(tx0 - 3, 3, (tz0 + tz1) / 2), 0xd8e8f0, 30, 22);
   // the loading dock, round the north side on the cross street
   const dx = tx0 + 18, dz = tz0 - 0.1;
@@ -685,9 +693,10 @@ function buildStudio() {
   const win = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ map: city })); win.position.set(X, 1.7, Z - 3.95); E.scene.add(win);
   const sh = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 0.4), m.wood); sh.position.set(X + 2.8, 1.1, Z - 3.7); E.scene.add(sh);
   lamp(V3(X - 0.6, 1.4, Z - 0.2), 0xffd8b0, 7, 6, 'studio'); lamp(V3(X + 1.5, 2.6, Z + 2), 0xb0c8ff, 5, 8, 'studio');
-  SP.okafor = V3(X, 0, Z - 1.5); SP.studioCam = V3(X, 1.25, Z + 0.9);
+  SP.okafor = V3(X, 0, Z - 1.55); SP.studioCam = V3(X + 0.15, 1.18, Z + 0.25);
+  box(0.55, 0.08, 0.55, m.dark, X, 0.46, Z - 1.55); box(0.55, 0.7, 0.08, m.dark, X, 0.85, Z - 1.85); // her chair
   SCR.rt = new THREE.WebGLRenderTarget(512, 288, { colorSpace: THREE.SRGBColorSpace });
-  SCR.cam = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 30); SCR.cam.position.copy(SP.studioCam); SCR.cam.lookAt(X, 1.2, Z - 1.5);
+  SCR.cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 30); SCR.cam.position.copy(SP.studioCam); SCR.cam.lookAt(X, 1.08, Z - 1.55);
   const scrM = new THREE.MeshBasicMaterial({ map: SCR.rt.texture, color: 0x101418, toneMapped: false });
   SCR.mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.8), scrM); SCR.mesh.position.copy(AR.screenAt); E.scene.add(SCR.mesh);
   const bezel = box(3.4, 2.0, 0.08, M.dark, AR.screenAt.x, AR.screenAt.y, AR.screenAt.z - 0.06);

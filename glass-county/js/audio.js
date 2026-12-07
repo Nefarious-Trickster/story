@@ -155,6 +155,14 @@ export const AU = {
     this.rainG.gain.setTargetAtTime(0.11 * amt, C.currentTime, 0.6); this.rainLP.frequency.setTargetAtTime(amt < 0.5 ? 1800 : 7000, C.currentTime, 0.6);
   },
   train(d = 0, pan = 0) { if (!this.ready) return; const t = this.ctx.currentTime, a = this.att(d * 0.25); this.noise(t, 0.5, 160, 0.6, 0.2 * a, 'lowpass', null, 0.3, pan, 0.2); this.noise(t + 0.1, 0.3, 2400, 4, 0.02 * a, 'bandpass', null, 0.3, pan); },
+  siren(v = 1) { // the lift tower: a long rising-falling note from far off
+    if (!this.ready) return; const C = this.ctx, t = C.currentTime;
+    for (const [f0, dt] of [[220, 0], [221.5, 0.02]]) {
+      const o = C.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t + dt); o.frequency.linearRampToValueAtTime(f0 * 1.9, t + 2.6); o.frequency.setValueAtTime(f0 * 1.9, t + 4.6); o.frequency.linearRampToValueAtTime(f0 * 0.8, t + 7.5);
+      const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; const g = C.createGain(); this.env(g, t + dt, 1.2, 0.05 * v, 6.5);
+      o.connect(lp); lp.connect(g); this.out(g, 0.6, 0.9, this.sfxBus); o.start(t + dt); o.stop(t + 8);
+    }
+  },
   alarm() { if (!this.ready) return; const t = this.ctx.currentTime; for (let k = 0; k < 2; k++) { const o = this.tone(t + k * 0.5, 620, 0.42, 0.035, 'square', null, 0.4, 0.02); o.frequency.linearRampToValueAtTime(880, t + k * 0.5 + 0.4); } },
   splash(v = 1) { if (!this.ready) return; const t = this.ctx.currentTime; this.noise(t, 0.18, 900 + Math.random() * 500, 0.8, 0.05 * v, 'bandpass', null, 0.2); },
   beep(ok = true) { if (!this.ready) return; const t = this.ctx.currentTime; this.tone(t, ok ? 1320 : 330, 0.12, 0.05, 'sine', null, 0.1, 0.003); if (ok) this.tone(t + 0.13, 1760, 0.1, 0.04, 'sine', null, 0.1, 0.003); },

@@ -100,7 +100,7 @@ export class Mover {
     const moved = Math.hypot(goal.x - this.goal.x, goal.z - this.goal.z);
     if (!this.path || moved > (this.path.length > 1 ? 3 : 1.2) || this.replanT <= 0) {
       this.goal.set(goal.x, 0, goal.z); this.replanT = 2.5;
-      this.path = findPath(pos.x, pos.z, goal.x, goal.z, this.r + 0.05) || [[goal.x, goal.z]];
+      const fp = findPath(pos.x, pos.z, goal.x, goal.z, this.r + 0.05); this.path = fp && fp.length ? fp : [[goal.x, goal.z]];
     }
     while (this.path.length > 1 && Math.hypot(this.path[0][0] - pos.x, this.path[0][1] - pos.z) < 0.6) this.path.shift();
     const t = this.path[0]; return V3(t[0], 0, t[1]);

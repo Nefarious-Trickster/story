@@ -49,7 +49,8 @@ function setup() {
   for (const e of [...G.enemies]) { if (e instanceof Shepherd || e.dispose) e.dispose(); } G.enemies.clear();
   G.cover.length = 0; E.fireMul = 0.3;
   B = bastion(); buildOutside();
-  P.canShoot = true; P.draw(false); P.dlFree = false;
+  flashlights(); for (const l of SPL) { OUT.objs.push(l); l.visible = !!OUT.out; } // the guards' torches: made once, lit only outside
+  P.canShoot = true; P.draw(false); P.dlFree = false; P.noHorse = false;
   dlMark();
 }
 function stand(a, x, z, look, anim = 'Idle_Loop') { a.setPos(x, z); if (look) a.faceNow(look.pos || look); a.play(anim, { fade: 0.1 }); a.walking = false; a.root.visible = true; }
@@ -58,8 +59,8 @@ async function aside(fn) { const saved = [...P.interacts]; P.clearInteracts(); t
 function flash() { let el = document.getElementById('camflash'); if (!el) { el = document.createElement('div'); el.id = 'camflash'; el.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:12;transition:opacity .6s'; document.body.appendChild(el); } el.style.transition = 'none'; el.style.opacity = 0.9; requestAnimationFrame(() => { el.style.transition = 'opacity .7s'; el.style.opacity = 0; }); AU.click(); }
 
 // ---------- the Deadline watermark ----------
-const DLM = { text: '', alpha: 0.3 };
-function dlMark() {
+export const DLM = { text: '', alpha: 0.3 };
+export function dlMark() {
   let el = document.getElementById('dlmark');
   if (!el) {
     el = document.createElement('div'); el.id = 'dlmark'; el.style.cssText = 'position:fixed;right:3.2vw;top:8vh;font:600 12px/1.6 monospace;letter-spacing:.3em;color:#a0e6ff;opacity:0;z-index:9;pointer-events:none;text-align:right;transition:opacity .25s';
@@ -387,7 +388,7 @@ const SECTIONS = {
   // ---------------- the service tunnel ----------------
   async tunnel(first) {
     await cutIn(); await C.fade(1, 0.01);
-    setMode('tunnel'); OUT.torchOn = true; AU.setMood('rows'); SKY.tod = 21.5; tunnelPower(false);
+    setMode('tunnel'); P.noHorse = true; OUT.torchOn = true; AU.setMood('rows'); SKY.tod = 21.5; tunnelPower(false);
     TN.grate.position.y = 0; if (!BOXES.includes(TN.grateBox)) BOXES.push(TN.grateBox);
     DLM.text = 'H-T · OBS-04 · LIVE'; DLM.alpha = 0.3;
     stand(P.a, SP.tStart.x, SP.tStart.z, V3(1520, 0, 0)); stand(teo, SP.tStart.x - 2, SP.tStart.z + 1.2, V3(1520, 0, 0));
@@ -423,9 +424,10 @@ const SECTIONS = {
     const wade = E.add(() => { const w = inFlood(P.a.pos); P.slow = w ? 0.55 : 1; if (w && P.speed > 0.4 && Math.random() < 0.05) AU.splash(0.8); });
     await goal(V3(1640, 0, -20), 3, 'Follow the tunnel');
     // Tickers past the flood
-    await E.until(() => P.a.pos.z < -97);
+    await goal(V3(1640, 0, -97), 3, 'Follow the tunnel');
     const sw = swarm(5, 1640, -117, {}); sw.forEach(t => { t.home.set(1640, 0, -114); });
-    await E.until(() => sw.some(t => t.alert) || P.a.pos.z < -110);
+    window.__goal = V3(1640, 0, -112);
+    await E.until(() => sw.some(t => t.alert || !t.alive) || P.a.pos.z < -110);
     sw.forEach(t => t.alert = true); AU.setMood('combat'); P.draw(true);
     chatter([['teo', 'Jody!'], ['jody', 'Get back. Get down.']]);
     await E.until(() => sw.every(t => !t.alive));
@@ -435,9 +437,9 @@ const SECTIONS = {
     await goal(V3(1640, 0, -137), 3, 'Keep going');
     C.hint('The grate is down. The stencil back there said there\'s a breaker.', 6);
     C.obj('Find a way to lift the grate');
-    window.__goal = TN.breaker;
+    const rmB = marker(TN.breaker);
     await new Promise(res => P.addInteract({ pos: TN.breaker, r: 1.8, label: 'Throw the breaker', once: true, fn: res }));
-    window.__goal = null; P.clearInteracts(); C.obj(null);
+    rmB(); P.clearInteracts(); C.obj(null);
     P.a.busy = true; P.a.faceNow(V3(1652, 0, -129)); await P.a.once('Interact', { fade: 0.15 }); P.a.busy = false;
     AU.click(); tunnelPower(true); AU.grind(true);
     { let t = 0; await new Promise(res => { const f = E.add(dt => { t += dt / 4; TN.grate.position.y = 5.6 * Math.min(1, t); if (t >= 1) { E.remove(f); res(); } }); }); }
@@ -537,7 +539,7 @@ const SECTIONS = {
   // ---------------- the flat ----------------
   async flat(first) {
     await cutIn(); await C.fade(1, 0.01);
-    setMode('inside', 'flat'); OUT.torchOn = true; AU.setMood('none'); AU.rain(0.25); P.draw(false);
+    setMode('inside', 'flat'); SKY.tod = 23.4; OUT.torchOn = true; AU.setMood('none'); AU.rain(0.25); P.draw(false);
     clearGuards();
     const F = FL.spawn, X = FLAT.x, Z = FLAT.z;
     stand(P.a, F.x, F.z, V3(X, 0, Z)); stand(teo, F.x - 0.4, F.z - 1.6, V3(X - 2, 0, Z - 2));
@@ -705,7 +707,7 @@ const SECTIONS = {
   // ---------------- the archive ----------------
   async archive(first) {
     await cutIn(); await C.fade(1, 0.01);
-    setMode('inside', 'archive'); OUT.torchOn = false; AU.setMood('tension'); AU.rain(0); P.draw(false);
+    setMode('inside', 'archive'); SKY.tod = 23.9; OUT.torchOn = false; AU.setMood('tension'); AU.rain(0); P.draw(false);
     clearWalkers(); this._walkers = null; clearGuards(); flashlights(); screen(false);
     DLM.text = 'H-T · OBS-04 · LIVE'; DLM.alpha = 0.32;
     const X = ARC.x, Z = ARC.z;
@@ -756,7 +758,7 @@ const SECTIONS = {
     await cutIn();
     DLM.text = 'H-T · OBS-04 · LIVE';
     // Okafor, at home, at a desk, on the wall
-    ok.root.visible = true; stand(ok, SP.okafor.x, SP.okafor.z, SP.studioCam, 'Idle_FoldArms'); ok.lookAt(SP.studioCam, 1);
+    ok.root.visible = true; stand(ok, SP.okafor.x, SP.okafor.z, V3(SP.studioCam.x, 0, SP.studioCam.z), 'Sitting_Idle_Loop'); ok.lookAt(SP.studioCam, 1);
     screen(true); AU.beep(true);
     const sc = AR.screenAt; const look = V3(sc.x, sc.y, sc.z);
     stand(P.a, sc.x - 1.4, sc.z + 4.2, look);
@@ -805,9 +807,9 @@ const SECTIONS = {
     await cutOut(); P.draw(true); AU.setMood('combat');
     C.hint('Hold {deadline} for Deadline. It isn\'t running down.', 6);
     C.obj('Get to the west stairs');
-    window.__goal = AR.westDoor;
+    const rmW = marker(AR.westDoor);
     await new Promise(res => P.addInteract({ pos: AR.westDoor, r: 2.4, label: 'West stairs', once: true, fn: res }));
-    window.__goal = null; P.clearInteracts(); C.obj(null);
+    rmW(); P.clearInteracts(); C.obj(null);
     await C.fade(1, 0.6);
     comers.forEach(g => g.dispose()); E.remove(al); AR.alarmLamps.forEach(L => L.on = false);
   },
@@ -907,7 +909,7 @@ const SECTIONS = {
     await C.fade(1, 2);
     rh.root.visible = false; ok.root.visible = false;
     await C.card('', 'END OF CHAPTER VI', '', 4);
-    setMode(null);
+    setMode(null); P.noHorse = false;
     C.letterbox(false);
   },
 };

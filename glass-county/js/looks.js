@@ -22,6 +22,8 @@ export const LOOK = {
     tint: { Body: 0x4a5a3a, Arms: 0x5a6a48, Legs: 0x262a34, Feet: 0x1a1a1c } },
   okafor: { name: 'Okafor', sex: 'Female', outfit: 'Ranger', hide: ['Hood', 'Pauldron'], hair: 'Hair_Buns', hairColor: 'black', skin: 'dark', height: 1.74,
     tint: { Body: 0x22262e, Arms: 0x2a2e36, Legs: 0x1c1e24, Feet: 0x121214, Body_Belt_1: 0x121214, Body_Belt_2: 0x121214, Arms_Bracer: 0x1c1e24 } },
+  weller: { name: 'Weller', sex: 'Male', outfit: 'Ranger', hide: ['Hood', 'Pauldron'], hair: 'Hair_SimpleParted', hairColor: 'brown', skin: 'light', height: 1.76,
+    tint: { Body: 0x30343a, Arms: 0x30343a, Legs: 0x1e2024, Feet: 0x121214, Body_Belt_1: 0x121214, Body_Belt_2: 0x121214, Arms_Bracer: 0x24262a } },
   enforcer: i => ({ name: 'Enforcer', sex: i % 4 === 3 ? 'Female' : 'Male', outfit: 'Ranger', hide: ['Pauldron'], hair: ['Hair_Buzzed', 'Hair_SimpleParted'][i % 2], hairColor: ['black', 'brown', 'blond'][i % 3], skin: ['light', 'tan', 'brown', 'pale'][i % 4], height: 1.78 + (i % 3) * 0.04,
     tint: { Body: 0x3a3e46, Arms: 0x4a4e56, Legs: 0x26282c, Feet: 0x1e1e20, Head_Hood: 0x2c3038, Body_Belt_1: 0x1a1a1c, Body_Belt_2: 0x1a1a1c, Arms_Bracer: 0x2a2e34 } }),
   townM: i => ({ name: 'Townsman', sex: 'Male', outfit: i % 3 ? 'Peasant' : 'Ranger', hide: ['Hood', 'Pauldron'], hair: ['Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Beard', 'Hair_Long'][i % 4], hairColor: ['black', 'brown', 'grey', 'dirty', 'blond'][i % 5], skin: ['light', 'tan', 'pale', 'brown', 'dark'][i % 5], height: 1.7 + (i % 4) * 0.04,
